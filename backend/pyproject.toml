@@ -6,15 +6,15 @@ requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 dependencies = [
     "cryptography>=50.0.2",
-    "fastapi>=0.162.2",
-    "holidays>=0.108",
+    "fastapi>=0.165.0",
+    "holidays>=0.109",
     "httpx[socks]>=0.28.1",
     "loguru>=0.7.3",
     "numpy>=2.4.6",
     "pillow>=13.0.0",
     "pipecat-ai[fish,soniox,webrtc]>=1.12.0",
     "pyrage>=1.4.0",
-    "python-socks[asyncio]>=3.1.1",
+    "python-socks[asyncio]>=3.2.1",
     "tzdata>=2026.6",
     "uvicorn[standard]>=0.54.0",
 ]
@@ -23,18 +23,18 @@ dependencies = [
 eidolon = "eidolon.__main__:main"
 
 [build-system]
-requires = ["uv_build>=0.13.1,<0.14.0"]
+requires = ["uv_build>=0.13.8,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "pyopenjtalk-plus>=0.4.1.post9",
+    "pyopenjtalk-plus>=0.4.1.post10",
     "pyright>=1.1.414",
     "pytest>=9.2.0",
-    "pytest-asyncio>=1.4.1.post1",
+    "pytest-asyncio>=1.5.0",
     "pytest-timeout>=2.4.0",
     "pytest-xdist>=3.8.0",
-    "ruff>=0.17.4",
+    "ruff>=0.17.6",
 ]
 
 [tool.uv]
