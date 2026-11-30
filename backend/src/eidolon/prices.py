@@ -111,6 +111,7 @@ PRESETS: dict[PriceKey, Price] = {
     ("api.fish.audio", "drama-3", "characters"): Price(50, None, "USD", date(2026, 10, 17)),
     # Soniox, per hour of audio streamed (its own equivalent of the tokens it bills).
     ("stt-rt.soniox.com", "stt-rt-v5", "seconds"): Price(0.12, None, "USD", GATHERED),
+    ("stt-rt.soniox.com", "stt-rt-v6", "seconds"): Price(0.12, None, "USD", date(2026, 11, 29)),
     # The judge model, per million input tokens; output is free.
     **_tokens("openrouter.ai", {
         "typesafe/jev-1.13": (0.042, 0),
