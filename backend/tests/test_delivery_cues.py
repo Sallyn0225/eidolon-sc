@@ -100,10 +100,11 @@ def test_a_directors_direction_is_a_cue():
     assert voiced(line) == line.replace("] ", "]") and without_cues(line) == "うん"
 
 
-def test_only_drama_3_is_given_paired_tags():
+def test_only_the_models_that_read_paired_tags_are_given_them():
     said = "[softly] <whisper>内緒</whisper>だよ"
 
     assert spoken_by(said, "drama-3") == said
+    assert spoken_by(said, "s3-pro") == spoken_by(said, "s3-pro-free") == said
     assert spoken_by(said, "s2.1-pro-free") == spoken_by(said, "s1") == "[softly] 内緒だよ"
 
 

@@ -33,8 +33,8 @@ LETTER = {
     ],
     "sources": ["对话记录"],
 }
-SAID = ["[softly]283プロのプロデューサーさんへ", "[smiling]いつもありがとう。", "これからもよろしくね。"]
-"""Each block as the deployer's model is given it: cues and all, no paired tags."""
+SAID = ["[softly]283プロのプロデューサーさんへ", "[smiling]いつも<whisper>ありがとう</whisper>。", "これからもよろしくね。"]
+"""Each block as the deployer's model is given it: cues and paired tags and all."""
 
 
 def under_letters(database: Path) -> list[tuple[str, str, int, str, float]]:
@@ -77,7 +77,7 @@ async def test_each_block_is_voiced_on_the_deployers_key_and_read_by_the_user_al
 
     assert fish.requests == [
         {
-            "key": DEPLOYER_FISH_KEY, "model": "s2.1-pro-free", "text": said,
+            "key": DEPLOYER_FISH_KEY, "model": "s3-pro-free", "text": said,
             "reference_id": "mano-voice", "format": "mp3", "sample_rate": 44100,
             "mp3_bitrate": 128, "latency": "normal", "pronunciation_dictionary": DICTIONARY,
         }
@@ -90,7 +90,7 @@ async def test_each_block_is_voiced_on_the_deployers_key_and_read_by_the_user_al
     assert {b.headers["cache-control"] for b in blocks} == {"private, max-age=31536000, immutable"}
     assert (beyond.status_code, theirs.status_code) == (404, 404)
     assert under_letters(settings.database_path) == [
-        ("s2.1-pro-free", FakeFishAudio.HOST, 0, "bytes", len(s.encode())) for s in SAID
+        ("s3-pro-free", FakeFishAudio.HOST, 0, "bytes", len(s.encode())) for s in SAID
     ]
     assert not_voiced(settings.database_path) == [None]
 

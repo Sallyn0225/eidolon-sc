@@ -71,15 +71,15 @@ async def test_her_reply_is_voiced_whole_at_fish_audios_best_quality_cues_and_re
 
     res = await read_aloud(client, conversation, await her_reply(client, conversation))
 
-    # The deployer's model reads no paired tags: they are left out, the words kept. A cue
-    # opening a line goes without the space after it, as in calls.
-    said = "[shyly]えへへ……\n283プロ、大好きだよ"
+    # The deployer's model reads paired tags, and a cue opening a line goes without the
+    # space after it, as in calls.
+    said = "[shyly]えへへ……\n283プロ、<whisper>大好き</whisper>だよ"
     assert res.status_code == 200, res.text
     assert res.headers["content-type"] == "audio/mpeg"
     assert res.headers["cache-control"] == "no-store"
     assert res.content == FakeFishAudio.audio(said, "mano-voice")
     assert fish.requests == [{
-        "key": DEPLOYER_FISH_KEY, "model": "s2.1-pro-free", "text": said,
+        "key": DEPLOYER_FISH_KEY, "model": "s3-pro-free", "text": said,
         "reference_id": "mano-voice", "format": "mp3", "sample_rate": 44100,
         "mp3_bitrate": 128, "latency": "normal", "pronunciation_dictionary": DICTIONARY,
     }]
@@ -87,7 +87,7 @@ async def test_her_reply_is_voiced_whole_at_fish_audios_best_quality_cues_and_re
         _, calls = await activity.since(START - timedelta(minutes=1))
     [tts] = [c for c in calls if c.service == "tts"]
     assert (tts.provider, tts.model, tts.own_key, tts.error) == (
-        FakeFishAudio.HOST, "s2.1-pro-free", False, None
+        FakeFishAudio.HOST, "s3-pro-free", False, None
     )
     assert (tts.usage_unit, tts.usage_input) == ("bytes", len(said.encode()))
 

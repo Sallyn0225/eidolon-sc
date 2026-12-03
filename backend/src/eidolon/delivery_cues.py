@@ -1,9 +1,9 @@
 """Delivery cues: how a line of the reply is to be said, e.g. `[shyly] えへへ` (ADR-0007).
 
-A cue as Fish Audio reads it is English in square brackets. Drama 3 also reads paired
-tags around the words they are for (`<whisper>内緒だよ</whisper>`), from a few it knows
-(`PAIRED_TAGS`); voiced with any other model, they are left out (`spoken_by`). The reply
-keeps what the model wrote, but only speech synthesis hears the cues, and only
+A cue as Fish Audio reads it is English in square brackets. Drama 3 and S3 Pro also read
+paired tags around the words they are for (`<whisper>内緒だよ</whisper>`), from a few they
+know (`PAIRED_TAGS`); voiced with any other model, they are left out (`spoken_by`). The
+reply keeps what the model wrote, but only speech synthesis hears the cues, and only
 well-formed ones: what looks like a cue written some other way (`(happy)`, `（小声で）`,
 `【嬉しそうに】`, `[嬉しそうに]`, `<|speaker:0|>`) is dropped for everyone rather than read
 out as words. What people see, and what the background models read, has no cues at all.
@@ -15,10 +15,10 @@ from dataclasses import dataclass
 from eidolon.config import FishAudioModel
 
 PAIRED_TAGS = ("whisper", "emphasis", "soft", "fast", "slow", "stress", "forceful")
-"""Drama 3's paired tags for how the words between are said; not its tags for the
-language, which the replies have no use for."""
-TAG_READERS: frozenset[FishAudioModel] = frozenset({"drama-3"})
-"""The models that read paired tags."""
+"""Drama 3's and S3 Pro's paired tags for how the words between are said; not their tags
+for the language, which the replies have no use for."""
+TAG_READERS: frozenset[FishAudioModel] = frozenset({"drama-3", "s3-pro", "s3-pro-free"})
+"""The models that read paired tags. S3 Pro Free is the same model as S3 Pro."""
 
 _CLOSERS = {"[": "]", "(": ")）", "（": ")）", "【": "】", "<": ">"}
 _CUE = re.compile(r"\[[A-Za-z][A-Za-z ,'\-]*\]")

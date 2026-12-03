@@ -65,7 +65,7 @@ class Deployment:
             for written, phonemes in readings
         ))
 
-    async def upload(self, model: FishAudioModel = "s2.1-pro-free") -> GreetingReport:
+    async def upload(self, model: FishAudioModel = "s3-pro-free") -> GreetingReport:
         """As `eidolon greeting upload` does it, voicing with `model`."""
         characters = load_characters(self.characters.path, require_sheets=False)
         return await upload_greetings(
@@ -124,10 +124,10 @@ async def test_a_greeting_is_given_paired_tags_only_by_a_model_that_reads_them(
     deployment.configure(mano=("<whisper>はじめまして</whisper>", MANO[1]), kogane=None)
     await deployment.upload()
     deployment.storage.objects.clear()
-    await deployment.upload("drama-3")
+    await deployment.upload("s2.1-pro-free")
 
-    assert said(deployment.fish) == ["はじめまして", "<whisper>はじめまして</whisper>"]
-    assert [r["model"] for r in deployment.fish.requests] == ["s2.1-pro-free", "drama-3"]
+    assert said(deployment.fish) == ["<whisper>はじめまして</whisper>", "はじめまして"]
+    assert [r["model"] for r in deployment.fish.requests] == ["s3-pro-free", "s2.1-pro-free"]
 
 
 async def test_each_greeting_is_voiced_in_her_voice_and_put_where_the_character_list_says(
@@ -140,7 +140,7 @@ async def test_each_greeting_is_voiced_in_her_voice_and_put_where_the_character_
     assert first["reference_id"] == "mano-voice"
     assert first["text"].startswith("[softly]") and first["text"].endswith("ほわっ……はじめまして、櫻木真乃です")
     assert first["format"] == "mp3"
-    assert (first["key"], first["model"]) == ("deployer-fish-key", "s2.1-pro-free")
+    assert (first["key"], first["model"]) == ("deployer-fish-key", "s3-pro-free")
     assert (second["reference_id"], second["text"]) == ("kogane-voice", KOGANE[0])
     # Where the character list says it is.
     urls = await audio_urls(make_client, settings)
