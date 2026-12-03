@@ -854,6 +854,8 @@ export const zh = {
       ttsModel: "模型",
       /** Fish Audio 的模型（`FISH_AUDIO_MODELS`），后台配置页的选项也用这份名字。 */
       ttsModels: {
+        "s3-pro-free": "S3 Pro Free（免费）",
+        "s3-pro": "S3 Pro",
         "s2.1-pro-free": "S2.1 Pro Free（免费）",
         "s2.1-pro": "S2.1 Pro",
         "drama-3": "Drama 3",

@@ -105,7 +105,9 @@ PRESETS: dict[PriceKey, Price] = {
     # Fish Audio, per million UTF-8 bytes of text spoken.
     **{
         ("api.fish.audio", model, "bytes"): Price(price, None, "USD", GATHERED)
-        for model, price in {"s2.1-pro-free": 0, "s2.1-pro": 15, "s2-pro": 15, "s1": 15}.items()
+        for model, price in {
+            "s3-pro-free": 0, "s3-pro": 15, "s2.1-pro-free": 0, "s2.1-pro": 15, "s2-pro": 15, "s1": 15,
+        }.items()
     },
     # Drama 3, per million characters ($10 as it launched, through November 12, 2026).
     ("api.fish.audio", "drama-3", "characters"): Price(50, None, "USD", date(2026, 10, 17)),

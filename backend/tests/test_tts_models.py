@@ -77,7 +77,7 @@ async def test_a_call_voiced_with_drama_3_has_her_direct_her_voice_and_a_text_tu
     )
     client = make_client(llm)
     conversation_id = await start_conversation(client)
-    await send_turn(client, conversation_id, "嗯")
+    await send_turn(client, conversation_id, "嗯", read_aloud_model="s2.1-pro-free")
     await browser.call(
         client,
         conversation_id=conversation_id,
@@ -101,7 +101,7 @@ async def test_a_text_turn_has_her_write_cues_as_its_reply_would_be_read_aloud(
     conversation_id = await start_conversation(client)
 
     await send_turn(client, conversation_id, "嗯")
-    await send_turn(client, conversation_id, "嗯", read_aloud_model=DEFAULT_FISH_AUDIO_MODEL)
+    await send_turn(client, conversation_id, "嗯", read_aloud_model="s2.1-pro-free")
 
     deployers, own = (system_of(prompt) for prompt in llm.prompts)
     assert DIRECTED_FORMAT_INSTRUCTIONS in deployers

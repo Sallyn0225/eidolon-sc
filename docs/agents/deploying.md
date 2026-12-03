@@ -131,7 +131,7 @@ docker compose up -d --build
 
 - 对话模型必须支持工具调用，否则后端拒绝启动，doctor 会报「模型不对」。模型名以服务商文档为准，填进去以后由 doctor 实测。
 - 后台模型（`BACKGROUND_LLM_*`，用来提炼记忆和起标题）不填就沿用对话模型。想省钱可以只填 `BACKGROUND_LLM_MODEL`，在同一家换一个便宜的模型。
-- Fish Audio 的默认模型 `s2.1-pro-free` 不消耗 API 额度，但它的免费期限以 Fish Audio 的公告为准。到期后改用付费模型，要充值。
+- Fish Audio 的默认模型 `s3-pro-free` 不消耗 API 额度，但只在 Fish Audio 的合理使用范围内免费，也没有实时延迟保证。要求稳定低延迟时改用付费的 `s3-pro`，要充值。
 - 每一家怎么申请、填哪几行，见下一节「申请和填写 key」。
 - 「中国大陆」这一列只是起点。哪一项到底要不要代理，以 doctor 在用户机器上的实测为准。
 
@@ -167,7 +167,7 @@ CHAT_LLM_MODEL=deepseek-flash
 SILICONFLOW_API_KEY=用户的 key
 ```
 
-**Fish Audio（语音合成）**：在 fish.audio 注册并验证邮箱，到 fish.audio/app/api-keys 点「Create New Key」。默认模型 `s2.1-pro-free` 不扣额度，不用充值。国内通常要代理（见「网络和代理」）。
+**Fish Audio（语音合成）**：在 fish.audio 注册并验证邮箱，到 fish.audio/app/api-keys 点「Create New Key」。默认模型 `s3-pro-free` 不扣额度，不用充值。国内通常要代理（见「网络和代理」）。
 
 ```sh
 FISH_AUDIO_API_KEY=用户的 key

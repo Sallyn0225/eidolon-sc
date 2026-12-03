@@ -195,7 +195,7 @@ describe("sendTurn", () => {
     // Kept before models could be chosen: the free one.
     expect(JSON.parse(fetch.mock.calls[1][1].body as string)).toEqual({
       text: "おはよう",
-      read_aloud_model: "s2.1-pro-free",
+      read_aloud_model: "s3-pro-free",
     });
   });
 
