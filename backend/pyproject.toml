@@ -16,7 +16,7 @@ dependencies = [
     "pyrage>=1.4.0",
     "python-socks[asyncio]>=3.2.1",
     "tzdata>=2026.6",
-    "uvicorn[standard]>=0.54.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [project.scripts]
