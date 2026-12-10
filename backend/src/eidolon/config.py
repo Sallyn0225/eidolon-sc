@@ -25,16 +25,19 @@ class IceServer(TypedDict, total=False):
 FishAudioModel = Literal["s3-pro-free", "s3-pro", "s2.1-pro-free", "s2.1-pro", "drama-3", "s2-pro", "s1"]
 """The Fish Audio models speech is synthesized with, the deployer's and users' own: each
 named as its `model` header has it, which Fish Audio does not check, voicing any other
-name with its paid S2.1 Pro. S3 Pro Free is the same model as S3 Pro at no cost; S2.1 Pro
-Free is served by it too, free, for deployments still set to it. S1 is there for
-deployments still set to it, until Fish Audio retires it (after which its requests are
-served by S3 Pro)."""
+name with its paid S2.1 Pro. S3 Pro Free is the same model as S3 Pro at no cost. The old
+free name S2.1 Pro Free stays for deployments still set to it, but Fish Audio switched
+that free tier off on 2026-11-30: a request that sends the name is voiced by, and billed
+as, the paid S2.1 Pro. S1 is kept too, until Fish Audio retires it on 2026-12-31, after
+which its requests are served by S3 Pro."""
 FISH_AUDIO_MODELS: tuple[FishAudioModel, ...] = get_args(FishAudioModel)
 
 DEFAULT_FISH_AUDIO_MODEL: FishAudioModel = "s3-pro-free"
 """Fish Audio's free-tier model: it draws on no API credit, unlike the paid ones."""
-FREE_FISH_AUDIO_MODELS: frozenset[FishAudioModel] = frozenset({"s3-pro-free", "s2.1-pro-free"})
-"""The models that draw on no API credit: the free one, and the old free name it serves."""
+FREE_FISH_AUDIO_MODELS: frozenset[FishAudioModel] = frozenset({"s3-pro-free"})
+"""The models that draw on no API credit: only the one Fish Audio serves free. The old free
+name S2.1 Pro Free is not one of them: Fish Audio switched its free tier off on 2026-11-30
+and voices that name with the paid S2.1 Pro."""
 CHARACTER_BILLED_FISH_AUDIO_MODELS: frozenset[FishAudioModel] = frozenset({"drama-3"})
 """Billed for the characters of text spoken; the others for its UTF-8 bytes."""
 

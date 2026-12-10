@@ -102,11 +102,12 @@ PRESETS: dict[PriceKey, Price] = {
         "deepseek-v4-flash": (2, 8, 0.04),
         "deepseek-v4-pro": (9, 27, 0.3),
     }, "CNY"),
-    # Fish Audio, per million UTF-8 bytes of text spoken.
+    # Fish Audio, per million UTF-8 bytes of text spoken. The old free name `s2.1-pro-free`
+    # is billed as the paid `s2.1-pro` that Fish Audio voices it with since 2026-11-30.
     **{
         ("api.fish.audio", model, "bytes"): Price(price, None, "USD", GATHERED)
         for model, price in {
-            "s3-pro-free": 0, "s3-pro": 15, "s2.1-pro-free": 0, "s2.1-pro": 15, "s2-pro": 15, "s1": 15,
+            "s3-pro-free": 0, "s3-pro": 15, "s2.1-pro-free": 15, "s2.1-pro": 15, "s2-pro": 15, "s1": 15,
         }.items()
     },
     # Drama 3, per million characters ($10 as it launched, through November 12, 2026).

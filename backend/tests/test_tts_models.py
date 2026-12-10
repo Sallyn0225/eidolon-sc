@@ -16,6 +16,7 @@ import pytest
 from eidolon.call import SpeechServices
 from eidolon.config import DEFAULT_FISH_AUDIO_MODEL, Settings, fish_audio_model_from_env
 from eidolon.own_keys import OwnKeyRejected
+from eidolon.prices import PRESETS
 from eidolon.reply_format import DIRECTED_FORMAT_INSTRUCTIONS, FORMAT_INSTRUCTIONS
 from tests.browser import Browser
 from tests.conftest import ClientFactory
@@ -141,6 +142,27 @@ async def test_a_paid_model_needs_api_credit_and_the_free_one_none(monkeypatch: 
     await speech.check_tts("fish-key", "drama-3", own=True)
 
     assert asked == [SpeechServices.FISH_CREDIT_URL] * 3
+
+
+async def test_the_old_free_name_now_needs_credit_as_the_paid_model_it_is_served_by(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    """`s2.1-pro-free` is kept for deployments still set to it, but Fish Audio switched its
+    free tier off on 2026-11-30: a request that sends the name is voiced by, and billed as,
+    the paid `s2.1-pro`. So it needs API credit as `s2.1-pro` does, and costs as it does."""
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json={"credit": "0.000000", "cumulative_top_up": "0"})
+
+    monkeypatch.setattr(
+        "eidolon.call.open_client",
+        lambda proxy, timeout: httpx.AsyncClient(transport=httpx.MockTransport(answer)),
+    )
+
+    with pytest.raises(OwnKeyRejected, match="余额是 0.*s2.1-pro-free"):
+        await SpeechServices().check_tts("fish-key", "s2.1-pro-free", own=True)
+    old = PRESETS[("api.fish.audio", "s2.1-pro-free", "bytes")]
+    assert (old.input, old.currency) == (15, "USD")
 
 
 def test_env_sets_the_deployers_model_from_those_there_are(monkeypatch: pytest.MonkeyPatch):

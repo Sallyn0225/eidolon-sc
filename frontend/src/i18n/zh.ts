@@ -856,7 +856,7 @@ export const zh = {
       ttsModels: {
         "s3-pro-free": "S3 Pro Free（免费）",
         "s3-pro": "S3 Pro",
-        "s2.1-pro-free": "S2.1 Pro Free（免费）",
+        "s2.1-pro-free": "S2.1 Pro Free（旧名，按付费计费）",
         "s2.1-pro": "S2.1 Pro",
         "drama-3": "Drama 3",
         "s2-pro": "S2 Pro",
