@@ -76,7 +76,7 @@ DeepSeek 分**高峰和空闲两档价**。原文："Off-peak rates are half of 
 
 | 主机 | 模型 | 单位 | 单价（每百万 UTF-8 字节） | 输出价 | 币种 | 官方原文 |
 |---|---|---|---|---|---|---|
-| api.fish.audio | `s2.1-pro-free` | bytes | 0.00 | - | USD | `$0.00 / M UTF-8 bytes` |
+| api.fish.audio | `s2.1-pro-free` | bytes | 15.00 | - | USD | `$0.00 / M UTF-8 bytes`（免费档 2026-11-30 结束，此后按 `s2.1-pro` 计费） |
 | api.fish.audio | `s2.1-pro` | bytes | 15.00 | - | USD | `$15.00 / M UTF-8 bytes` |
 | api.fish.audio | `s2-pro` | bytes | 15.00 | - | USD | `$15.00 / M UTF-8 bytes` |
 | api.fish.audio | `s1` | bytes | 15.00 | - | USD | `$15.00 / M UTF-8 bytes` |
