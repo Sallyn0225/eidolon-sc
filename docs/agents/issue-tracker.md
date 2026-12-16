@@ -27,7 +27,7 @@ Read the file at the referenced path. The user will normally pass the path or th
 
 ## Wayfinding operations
 
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+The **map** is a file with one **child** file per ticket.
 
 - **Map**: `.scratch/<effort>/map.md` (the Notes / Decisions-so-far / Fog body).
 - **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
@@ -35,4 +35,4 @@ Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
 - **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
 - **Claim**: set `Status: claimed` and save before any work.
 - **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`. Run `sh scripts/check-scratch.sh` afterwards: it catches a resolved ticket with no answer, a dangling `Blocked by`, and a resolved ticket the map doesn't link.
-- **Hand-off**: when the map's last ticket resolves, write each destination spec with `/to-spec` (its template, and its seam check with the user), then split it into implementation tickets with `/to-tickets`.
+- **Hand-off**: when the map's last ticket resolves, write each destination spec (following the spec template, and checking its seam with the user), then split it into implementation tickets.

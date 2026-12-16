@@ -1,5 +1,5 @@
 #!/bin/sh
-# wayfinder 地图（.scratch/<effort>/map.md）里票和地图对不对得上，CI 的 shellcheck job 跑它。
+# 地图（.scratch/<effort>/map.md）里的票和地图对不对得上，CI 的 shellcheck job 跑它。
 # 地图的票是 issues/ 下带 `Type:` 行的文件（docs/agents/issue-tracker.md「Wayfinding operations」）：
 #
 #   1. `Status: resolved` 的票要有 `## Answer`：先写结论再改状态，写结论那步失败时这里会报出来。

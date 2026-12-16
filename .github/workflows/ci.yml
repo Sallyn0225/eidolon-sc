@@ -63,7 +63,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: shellcheck deploy/*.sh scripts/*.sh frontend/scripts/*.sh
-      # wayfinder 地图的票：已解决的有结论、Blocked by 的票号存在、地图链接到它（docs/agents/issue-tracker.md）
+      # 地图的票：已解决的有结论、Blocked by 的票号存在、地图链接到它（docs/agents/issue-tracker.md）
       - run: sh scripts/check-scratch.sh
 
   # 和检查同时跑，只构建、不推送，层写进 GitHub Actions 的缓存

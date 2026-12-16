@@ -1,5 +1,5 @@
 <!--
-写法见 .agents/skills/pr/SKILL.md：不写开场白，用 GLOSSARY.md 里的词。
+写法：不写开场白，用 GLOSSARY.md 里的词。
 Summary 选最小的一种视图讲清要点（diff 草图、调用树、文件树、Mermaid……）。
 对应的 spec / ticket 在 .scratch/<feature>/ 下时，在 Summary 第一段写出路径。
 -->
