@@ -1516,7 +1516,7 @@ export const zh = {
         },
         judge: {
           title: "判断模型",
-          hint: "决定每个回合要不要检索、要不要回忆剧情，好感度开着时还判断制作人的话让好感度怎样变化，也判断通话中角色的情绪。保存前 Cloudflare 和阿里云百炼做启动时的检查，Jev 问一个最小的问题。换模型时，判断阈值的覆盖都会被清掉。进行中的通话继续用接通时的模型判断情绪。",
+          hint: "决定每个回合要不要检索、要不要回忆剧情，好感度开着时还判断制作人的话让好感度怎样变化，也判断通话中角色的情绪。保存前 Cloudflare、阿里云百炼和 Gemini 做启动时的检查，Jev 问一个最小的问题。换模型时，判断阈值的覆盖都会被清掉。进行中的通话继续用接通时的模型判断情绪。",
         },
         judge_thresholds: {
           title: "判断模型的阈值",
@@ -1697,8 +1697,8 @@ export const zh = {
         service_status_image: "生图每张都要花钱，不会去试，没有调用时显示「最近没有调用」。",
         proxy_own_llm: "只有服务地址属于已知服务商（价格目录里有的）时才走代理，其余的照旧直连。",
         proxy_own_image: "只有 NovelAI 官方地址（https://image.novelai.net）走代理，中转一律直连。",
-        judge_api_key: "Jev 填 OpenRouter 等的 key，Cloudflare 填 API token，阿里云百炼填这个业务空间的 key；换服务时必填，留空则不改。",
-        judge_model: "Cloudflare 只能是 clef 或 clef-flash；阿里云百炼填 decision-model-preview。",
+        judge_api_key: "Jev 填 OpenRouter 等的 key，Cloudflare 填 API token，阿里云百炼填这个业务空间的 key，Gemini 填 Gemini API key；换服务时必填，留空则不改。",
+        judge_model: "Cloudflare 只能是 clef 或 clef-flash；阿里云百炼填 decision-model-preview；Gemini 填 gemini-decision-2 或 gemini-decision-1。",
         image_base_url: "官方格式填到域名根，OpenAI 图像格式填到 /v1。",
         probability: "0 到 1 之间。",
         exempting_llm: "打开：通话要自带 LLM 才可能不计入限额。关闭：通话的 LLM 由部署者承担，带不带都不影响计数。文字回合不看这里，用了自带 LLM 就不计入。",
@@ -1729,6 +1729,7 @@ export const zh = {
         bailian: "阿里云百炼",
         jev: "Jev",
         cloudflare: "Cloudflare Workers AI",
+        gemini: "Google Gemini",
       } as Record<string, string>,
       regions: { beijing: "北京", singapore: "新加坡" } as Record<string, string>,
       /** 注册方式（GLOSSARY.md「注册方式」）的两种。 */
@@ -2547,7 +2548,7 @@ export const zh = {
         items: [
           // 不论免限额密钥是哪几项都要对，不点名哪几项。
           { term: "语言模型服务", text: "扮演角色、提炼记忆和给对话起标题时，对话内容和相关记忆会发给语言模型服务：你填了自己的 LLM，就发给你选择的服务（另配了后台模型的，提炼记忆和起标题时发给它）；没填，就发给部署者配置的服务。开着搭话时，即使你不在线，服务器也会把这段对话和相关记忆发给部署者配置的服务，生成她先说的话；填了自己的 LLM 也一样。开着朋友圈时，即使你不在线，服务器也会用部署者配置的服务写她的动态和评论区：发动态时带上她记下的相关记忆和你今天给她排的工作，回你的评论时带上你的评论、相关记忆和你们最近几个回合的对话；填了自己的 LLM 也一样。开着信时，即使你不在线，服务器也会在特别的日子把她记下的关于你的事、你的制作人档案、你们最近的对话和她以前写给你的信发给部署者配置的服务，写一封信；填了自己的 LLM 也一样。" },
-          { term: "判断模型", text: "每个回合，你说的话连同最近几个回合的对话会发给部署者配置的判断模型（TypeSafe 的 Jev，经 OpenRouter 等转发；或 Cloudflare 的 Clef），用来判断要不要回忆剧情或查资料、你是不是在要照片，以及这句话让角色对你的好感度怎样变化；通话中角色的回复也会一段段发过去，判断她的情绪。判断模型始终由部署者提供，填了自带密钥也不改变这一点。" },
+          { term: "判断模型", text: "每个回合，你说的话连同最近几个回合的对话会发给部署者配置的判断模型（TypeSafe 的 Jev，经 OpenRouter 等转发；Cloudflare 的 Clef；阿里云百炼的决策模型；或 Google 的 Gemini 决策模型），用来判断要不要回忆剧情或查资料、你是不是在要照片，以及这句话让角色对你的好感度怎样变化；通话中角色的回复也会一段段发过去，判断她的情绪。判断模型始终由部署者提供，填了自带密钥也不改变这一点。" },
           { term: "语音服务", text: "通话时，你的声音会发给部署者选择的语音识别服务（Soniox 或阿里云百炼）识别成文字，角色的回复会发给 Fish Audio 合成语音。她写好的信也会用部署者的 key 发给 Fish Audio 念出来。阿里云百炼不会用你的声音训练模型，但会保存一段时间，存放在中国内地或新加坡，取决于部署者的账号。" },
           { term: "向量化和重排服务", text: "为了在对话中找到相关的剧情和记忆，你说的话和记忆会发给部署者选择的向量化服务（硅基流动或 Google Gemini）和重排服务（硅基流动）。" },
           { term: "生图服务", text: "角色给你发照片时，描述这张照片的英文 tag（地点、服装、动作，由角色根据对话写出）会发给部署者配置的生图服务（NovelAI，或者转发它的中转）；不发你说的原话。你填了自己的生图密钥，就发给你自己选择的服务。她在朋友圈发配图时，始终发给部署者配置的服务，填了自己的生图密钥也一样：有她的配图只发描述配图的英文 tag；风景、食物、物品的配图，部署者另配了 OpenAI 图像格式的服务时，还会把她写的一句配图说明、地点、时段和东京的天气发给它。" },

@@ -18,6 +18,7 @@ from eidolon.config import (
     DEFAULT_FISH_AUDIO_MODEL,
     BailianJudgeSettings,
     CloudflareJudgeSettings,
+    GeminiJudgeSettings,
     JevSettings,
     LLMSettings,
     RerankSettings,
@@ -620,6 +621,36 @@ async def test_bailian_saved_judges_the_next_turn_at_its_workspace_in_beijing_un
     shown = saved.json()["judge"]
     assert shown["effective"] == {k: v for k, v in BAILIAN.items() if k != "api_key"} | {
         "api_key_last4": "3333", "account_id": None, "region": "beijing"
+    }
+
+
+GEMINI_KEY = "gemini-key-4444"
+GEMINI = {
+    "provider": "gemini", "api_key": GEMINI_KEY, "model": "gemini-decision-2",
+    "emotion_timeout": 1.5,
+}
+
+
+async def test_gemini_saved_judges_the_next_turn_and_clears_other_services_fields(
+    make_client: ClientFactory, judged: Settings, github: FakeIdentityProvider
+):
+    clients = FakeServiceClients(FakeLLM(REPLY, REPLY))
+    client = await admin_client(with_retrieval(make_client), judged, github, clients)
+    conversation_id = await start_conversation(client)
+
+    saved = await client.put(JUDGE, json=GEMINI)
+    await send_turn(client, conversation_id, "你好")
+
+    assert saved.status_code == 200, saved.text
+    assert clients.judges_opened[1:] == [GeminiJudgeSettings(GEMINI_KEY, "gemini-decision-2")]
+    assert (GEMINI_KEY, "turn") in clients.judge.asked
+    await until(lambda: recorded(client, "judge"))
+    assert recorded(client, "judge") == [
+        ("generativelanguage.googleapis.com", "gemini-decision-2", False)
+    ]
+    shown = saved.json()["judge"]
+    assert shown["effective"] == {k: v for k, v in GEMINI.items() if k != "api_key"} | {
+        "api_key_last4": "4444", "account_id": None, "workspace_id": None, "region": None,
     }
 
 

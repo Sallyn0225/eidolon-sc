@@ -24,6 +24,7 @@ from eidolon.config import (
     BailianJudgeSettings,
     CloudflareJudgeSettings,
     EmotionSettings,
+    GeminiJudgeSettings,
     JudgeSettings,
 )
 from eidolon.store import Message
@@ -80,9 +81,10 @@ class JudgeThresholds:
     """Whether the user asks her for a photo (`photo_judge`)."""
 
 
-JudgeFamily = Literal["jev", "clef", "clef-flash", "decision-model"]
+JudgeFamily = Literal["jev", "clef", "clef-flash", "decision-model", "gemini-decision-2"]
 """The judge models with thresholds of their own, by whatever name and service they are
-reached: Clef-flash through OpenRouter judges as it does on Workers AI."""
+reached: Clef-flash through OpenRouter judges as it does on Workers AI. Gemini Decision 1
+has none yet: it is calibrated differently from Decision 2, so it falls back to Jev's."""
 
 JUDGE_THRESHOLDS: dict[JudgeFamily, JudgeThresholds] = {
     # Set by the judge eval (backend/eval/judge.toml); how each was chosen from the spread
@@ -119,6 +121,14 @@ JUDGE_THRESHOLDS: dict[JudgeFamily, JudgeThresholds] = {
         needs_retrieval=0.06, recall=0.8, about_producer=0.1, emotion=0.4,
         out_of_line=0.3, manipulation=0.4, photo=0.92,
     ),
+    # Gemini Decision 2 on the Decisions API, chosen in .scratch/gemini-judge/thresholds.md
+    # (2026-12-16): it is sure of retrieval and very sure of the rest, and its probability
+    # range runs 0..1. On the eval set retrieval 46/47 (98%), emotion and nod 100%, affinity
+    # level 92% and step 95%, photo, considerate and both affinity yes/no questions 100%.
+    "gemini-decision-2": JudgeThresholds(
+        needs_retrieval=0.9, recall=0.6, about_producer=0.7, emotion=0.5,
+        out_of_line=0.9, manipulation=0.7, photo=0.5,
+    ),
 }
 FALLBACK_FAMILY: JudgeFamily = "jev"
 """Whose thresholds a model not in `JUDGE_THRESHOLDS` gets."""
@@ -134,6 +144,8 @@ def judge_family(model: str) -> JudgeFamily | None:
         return "jev"
     if name == "decision-model" or name.startswith("decision-model-"):  # as preview, or not
         return "decision-model"
+    if name == "gemini-decision-2":
+        return "gemini-decision-2"
     return None
 
 
@@ -302,6 +314,125 @@ def _bailian_error(body: str) -> tuple[str, str]:
         return "", ""
 
 
+class GeminiJudge:
+    """Google's Gemini Decision model on the Gemini Developer API's Decisions API
+    (`/decisions`): the questions are System One's, with a yes/no question's criteria
+    named `true_description`/`false_description`, the state sent as the shared text input,
+    and the answers returned as System One's with no output tokens."""
+
+    service = "Gemini"
+
+    def __init__(
+        self, api_key: str, model: str, base_url: str, client: httpx.AsyncClient | None = None
+    ) -> None:
+        self._url = base_url.rstrip("/") + "/decisions"
+        self._api_key = api_key
+        self._model = model
+        self._client = client or _client()
+
+    async def ask(self, state: dict[str, Any], questions: dict[str, dict]) -> dict[str, Any]:
+        reply = await self.reply(state, questions)
+        bill("tokens", reply.input_tokens)
+        return reply.answers
+
+    async def reply(self, state: dict[str, Any], questions: dict[str, dict]) -> JudgeReply:
+        body = {
+            "model": self._model,
+            "input": _gemini_input(state),
+            "questions": _gemini_questions(questions),
+        }
+        try:
+            res = await self._client.post(
+                self._url, json=body, headers={"x-goog-api-key": self._api_key}
+            )
+        except httpx.HTTPError as e:
+            raise JudgeError(f"无法连接 {self.service}：{e!r}") from e
+        if res.status_code >= 400:
+            raise JudgeRefused(
+                f"{self.service} 返回 {res.status_code}: {res.text[:500]}", res.status_code, res.text
+            )
+        try:
+            parsed = res.json()
+            answers = parsed["answers"]
+        except (ValueError, KeyError, TypeError) as e:
+            raise JudgeError(f"{self.service} 的返回无法解析（{len(res.text)} 字）") from e
+        usage = parsed.get("usage")
+        tokens = usage.get("total_input_tokens") if isinstance(usage, dict) else None
+        return _reply(answers, {"input_tokens": tokens}, self.service, res)
+
+    async def check(self) -> None:
+        """Tries the key and the model with the least of requests. Raises RuntimeError naming
+        the setting that is wrong if Gemini refuses either; only warns if it cannot be told,
+        say on a timeout, an outage or being throttled."""
+        try:
+            await self.ask({"测试": "启动检查"}, {"check": _CHECK_QUESTION})
+        except JudgeError as e:
+            if isinstance(e, JudgeRefused):
+                message = _gemini_error(e.body).lower()
+                if (
+                    "api key" in message
+                    or "api_key_invalid" in e.body.lower()
+                    or e.status in (401, 403)
+                ):
+                    raise RuntimeError(f"GEMINI_JUDGE_API_KEY 无效：{e}") from None
+                if (
+                    e.status == 404
+                    or "not_found" in e.body.lower()
+                    or "model not found" in message
+                    or "model name" in message
+                ):
+                    raise RuntimeError(
+                        f"GEMINI_JUDGE_MODEL 不对，Gemini 没有这个决策模型：{e}"
+                    ) from None
+            log.warning("could not check the Gemini judge model; starting anyway: %s", e)
+
+    async def aclose(self) -> None:
+        await self._client.aclose()
+
+
+def _gemini_input(state: dict[str, Any]) -> str:
+    """`state` as the Decisions API's shared text input: each field on lines of its own,
+    lists one item per line, so the keys the questions name (「上文」, 「制作人最新的一句话」)
+    are in the text."""
+    lines = []
+    for key, value in state.items():
+        if isinstance(value, list):
+            value = "\n" + "\n".join(str(item) for item in value) if value else "（无）"
+        elif not isinstance(value, str):
+            value = json.dumps(value, ensure_ascii=False)
+        lines.append(f"{key}：{value}")
+    return "\n".join(lines)
+
+
+def _gemini_questions(questions: dict[str, dict]) -> dict[str, dict]:
+    """`questions` as the Decisions API takes them: a yes/no question's criteria are named
+    `true_description`/`false_description` there, not `true`/`false` (choice's option map
+    and score's ordered list are as System One's)."""
+    mapped: dict[str, dict] = {}
+    for key, question in questions.items():
+        question = dict(question)
+        criteria = question.get("criteria")
+        if question.get("type") == "noul" and isinstance(criteria, dict):
+            question["criteria"] = {
+                "true_description": criteria.get("true_description", criteria.get("true", "")),
+                "false_description": criteria.get("false_description", criteria.get("false", "")),
+            }
+        mapped[key] = question
+    return mapped
+
+
+def _gemini_error(body: str) -> str:
+    """The message of a Gemini API refusal, or its status or code, empty when it said
+    neither."""
+    try:
+        error = json.loads(body)["error"]
+        if isinstance(error, dict):
+            return str(error.get("message") or error.get("status") or error.get("code") or "")
+    except (ValueError, KeyError, TypeError):
+        pass
+    return ""
+
+
 class CloudflareRefused(JudgeError):
     """Workers AI answered with an error: its HTTP status and Cloudflare's error codes."""
 
@@ -415,20 +546,22 @@ def _refused(status: int, errors: Any) -> CloudflareRefused:
 
 def open_judge(
     settings: JudgeSettings, client: httpx.AsyncClient | None = None
-) -> JevJudge | CloudflareJudge:
+) -> JevJudge | CloudflareJudge | GeminiJudge:
     """The judge model `settings` choose."""
     if isinstance(settings, CloudflareJudgeSettings):
         return CloudflareJudge(settings.api_token, settings.account_id, settings.model, client)
     if isinstance(settings, BailianJudgeSettings):
         return BailianJudge(settings.api_key, settings.model, settings.base_url, client)
+    if isinstance(settings, GeminiJudgeSettings):
+        return GeminiJudge(settings.api_key, settings.model, settings.base_url, client)
     return JevJudge(settings.api_key, settings.model, settings.base_url, client)
 
 
 async def try_judge_model(model: JudgeModel) -> None:
-    """Try the judge model before the admin console keeps it: Cloudflare's and Model
-    Studio's credentials as the server starts tries them (their `check`), any other by
+    """Try the judge model before the admin console keeps it: Cloudflare's, Model Studio's
+    and Gemini's credentials as the server starts tries them (their `check`), any other by
     asking it the least of questions. Raises JudgeError saying why it does not work."""
-    if isinstance(model, CloudflareJudge | BailianJudge):
+    if isinstance(model, CloudflareJudge | BailianJudge | GeminiJudge):
         try:
             await model.check()
         except RuntimeError as e:
@@ -440,12 +573,14 @@ async def try_judge_model(model: JudgeModel) -> None:
 async def check_judge(
     settings: JudgeSettings | None, client: httpx.AsyncClient | None = None
 ) -> None:
-    """Tries Cloudflare's or Model Studio's credentials as the server starts (see their
-    `check`); Jev is not tried."""
-    if not isinstance(settings, CloudflareJudgeSettings | BailianJudgeSettings):
+    """Tries Cloudflare's, Model Studio's or Gemini's credentials as the server starts (see
+    their `check`); Jev is not tried."""
+    if not isinstance(
+        settings, CloudflareJudgeSettings | BailianJudgeSettings | GeminiJudgeSettings
+    ):
         return
     judge = open_judge(settings, client)
-    assert isinstance(judge, CloudflareJudge | BailianJudge)
+    assert isinstance(judge, CloudflareJudge | BailianJudge | GeminiJudge)
     try:
         await judge.check()
     finally:
