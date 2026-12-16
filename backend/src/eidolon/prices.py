@@ -126,6 +126,13 @@ PRESETS: dict[PriceKey, Price] = {
     # price yet for after.
     **_tokens("cn-beijing.maas.aliyuncs.com", {"decision-model-preview": (0, None)}, "CNY"),
     **_tokens("ap-southeast-1.maas.aliyuncs.com", {"decision-model-preview": (0, None)}, "USD"),
+    # Google's Gemini decision models, per million input tokens; output is always zero. The
+    # free tier is free of charge (input is used to improve Google's products); recorded at
+    # the paid tier's price, like every preset.
+    **_tokens("generativelanguage.googleapis.com", {
+        "gemini-decision-2": (0.10, 0),
+        "gemini-decision-1": (0.10, 0),
+    }, "USD"),
     # Embedding and reranking, per million input tokens.
     **_tokens("api.siliconflow.cn", {
         "Qwen/Qwen3-Embedding-0.6B": (0.07, None),

@@ -265,7 +265,8 @@ async def _find_dashscope_region(settings: Settings) -> Settings:
 
 
 async def _check_judge(settings: Settings) -> None:
-    """Tries Cloudflare's credentials, through the proxy or direct, as `.env` has it."""
+    """Tries Cloudflare's, Model Studio's or Gemini's credentials, through the proxy or direct,
+    as `.env` has it."""
     from eidolon.judge import JUDGE_TIMEOUT, check_judge
     from eidolon.proxy import open_client
 

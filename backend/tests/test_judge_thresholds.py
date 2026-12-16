@@ -42,6 +42,8 @@ ODD = JudgeThresholds(
         ("decision-model-preview", "decision-model"),
         ("decision-model", "decision-model"),  # out of preview, judged alike until shown not to
         ("decision-modeller", None),
+        ("gemini-decision-2", "gemini-decision-2"),
+        ("gemini-decision-1", None),  # calibrated differently, so falls back to Jev's
     ],
 )
 def test_a_models_name_falls_in_its_group(model: str, family: str | None):

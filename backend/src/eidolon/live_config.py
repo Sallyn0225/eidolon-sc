@@ -65,6 +65,7 @@ from eidolon.characters import Character
 from eidolon.clock import Clock
 from eidolon.config import (
     CLOUDFLARE_JUDGE_MODELS,
+    DEFAULT_GEMINI_BASE_URL,
     DEFAULT_MAP_SITE,
     DEFAULT_MOMENT_REPLIES_PER_DAY,
     DEFAULT_MOMENTS_PER_DAY,
@@ -76,6 +77,7 @@ from eidolon.config import (
     FISH_AUDIO_MODELS,
     BailianJudgeSettings,
     CloudflareJudgeSettings,
+    GeminiJudgeSettings,
     GptImageSettings,
     ImageSettings,
     JevSettings,
@@ -591,6 +593,8 @@ class _Judge(_Item):
         if isinstance(judge, BailianJudgeSettings):
             return values | {"provider": "bailian", "api_key": judge.api_key, "model": judge.model,
                              "workspace_id": judge.workspace_id, "region": judge.region}
+        if isinstance(judge, GeminiJudgeSettings):
+            return values | {"provider": "gemini", "api_key": judge.api_key, "model": judge.model}
         assert judge is not None
         return values | {"provider": "jev", "api_key": judge.api_key, "model": judge.model}
 
@@ -1627,6 +1631,12 @@ class LiveConfig:
             return BailianJudgeSettings(
                 values["api_key"], values["workspace_id"], values["region"], values["model"]
             )
+        if values["provider"] == "gemini":
+            env = self.settings.judge
+            base_url = (
+                env.base_url if isinstance(env, GeminiJudgeSettings) else DEFAULT_GEMINI_BASE_URL
+            )
+            return GeminiJudgeSettings(values["api_key"], values["model"], base_url)
         env = self.settings.judge
         base_url = env.base_url if isinstance(env, JevSettings) else DEFAULT_JEV_BASE_URL
         return JevSettings(values["api_key"], values["model"], base_url)

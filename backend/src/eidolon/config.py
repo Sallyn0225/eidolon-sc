@@ -233,9 +233,10 @@ DEFAULT_JEV_MODEL = "typesafe/jev-1.13"
 """Pinned: a new Jev changes which turns retrieve, so moving to one is a choice, checked
 in a real conversation."""
 
-JudgeProvider = Literal["jev", "cloudflare", "bailian"]
+JudgeProvider = Literal["jev", "cloudflare", "bailian", "gemini"]
 """The services the judge model may be: Jev through a System One endpoint, Cloudflare's
-Clef on Workers AI, or Alibaba Cloud Model Studio's decision model."""
+Clef on Workers AI, Alibaba Cloud Model Studio's decision model, or Google's Gemini
+Decision models on the Gemini Developer API's Decisions API."""
 
 JUDGE_PROVIDERS: tuple[JudgeProvider, ...] = get_args(JudgeProvider)
 
@@ -246,6 +247,8 @@ DEFAULT_CLOUDFLARE_JUDGE_MODEL: CloudflareJudgeModel = "clef-flash"
 
 DEFAULT_BAILIAN_JUDGE_MODEL = "decision-model-preview"
 DEFAULT_BAILIAN_JUDGE_REGION: BailianRegion = "beijing"
+DEFAULT_GEMINI_JUDGE_MODEL = "gemini-decision-2"
+"""Gemini's latest decision model on the Decisions API (Gemini Decision 1 is also served)."""
 BAILIAN_REGION_CODES: dict[BailianRegion, str] = {"beijing": "cn-beijing", "singapore": "ap-southeast-1"}
 """Alibaba Cloud's names for the regions the decision model is served in."""
 
@@ -1207,14 +1210,35 @@ class BailianJudgeSettings:
         )
 
 
-JudgeSettings = JevSettings | CloudflareJudgeSettings | BailianJudgeSettings
+@dataclass(frozen=True)
+class GeminiJudgeSettings:
+    """Google's Gemini Decision models on the Gemini Developer API's Decisions API
+    (`/decisions`). The free tier's input is free of charge and used to improve Google's
+    products; paid billing does not train on it."""
+
+    api_key: str
+    model: str = DEFAULT_GEMINI_JUDGE_MODEL
+    base_url: str = DEFAULT_GEMINI_BASE_URL
+
+    @classmethod
+    def from_env(cls) -> "GeminiJudgeSettings":
+        return cls(
+            api_key=_required("GEMINI_JUDGE_API_KEY"),
+            model=os.environ.get("GEMINI_JUDGE_MODEL") or DEFAULT_GEMINI_JUDGE_MODEL,
+            base_url=os.environ.get("GEMINI_BASE_URL") or DEFAULT_GEMINI_BASE_URL,
+        )
+
+
+JudgeSettings = (
+    JevSettings | CloudflareJudgeSettings | BailianJudgeSettings | GeminiJudgeSettings
+)
 """The judge model chosen, and how to reach it."""
 
 
 def judge_from_env(provider: str | None = None) -> JudgeSettings | None:
-    """The judge model `provider`, or else `JUDGE_PROVIDER`, chooses: Cloudflare's and
-    Model Studio's need their settings, and the `JEV_*` ones are then ignored; Jev, the
-    default, is off without its key."""
+    """The judge model `provider`, or else `JUDGE_PROVIDER`, chooses: Cloudflare's, Model
+    Studio's and Gemini's need their settings, and the `JEV_*` ones are then ignored; Jev,
+    the default, is off without its key."""
     provider = provider or os.environ.get("JUDGE_PROVIDER") or "jev"
     if provider not in JUDGE_PROVIDERS:
         raise RuntimeError(
@@ -1224,6 +1248,8 @@ def judge_from_env(provider: str | None = None) -> JudgeSettings | None:
         return CloudflareJudgeSettings.from_env()
     if provider == "bailian":
         return BailianJudgeSettings.from_env()
+    if provider == "gemini":
+        return GeminiJudgeSettings.from_env()
     return _jev_from_env()
 
 

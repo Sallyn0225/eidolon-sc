@@ -251,6 +251,11 @@ describe("formOf and changeOf", () => {
     expect(changeOf(ITEM_SPECS.judge, { ...bailian, workspace_id: "", region: "" }, true)).toEqual({
       change: { provider: "bailian", model: "decision-model-preview", emotion_timeout: 1.5 },
     });
+    // Gemini 没有额外的字段，空的服务专属字段不发。
+    const gemini = { ...judge, provider: "gemini", model: "gemini-decision-2", emotion_timeout: "1.5" };
+    expect(changeOf(ITEM_SPECS.judge, { ...gemini, account_id: "", workspace_id: "", region: "" }, true)).toEqual({
+      change: { provider: "gemini", model: "gemini-decision-2", emotion_timeout: 1.5 },
+    });
   });
 });
 

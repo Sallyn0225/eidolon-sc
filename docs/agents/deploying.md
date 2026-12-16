@@ -124,7 +124,7 @@ docker compose up -d --build
 | 语音通话：合成 | Fish Audio（fish.audio 的 API Keys 页面） | `FISH_AUDIO_API_KEY` | 通常要代理 |
 | 语音通话：识别 | Soniox（console.soniox.com），或者阿里云百炼（bailian.console.aliyun.com，北京地域有免费额度，要先开通识别模型） | `SONIOX_API_KEY`；或 `STT_PROVIDER=bailian` 加 `DASHSCOPE_API_KEY` | 推荐百炼，能直连 |
 | 剧情回忆、记忆：向量化和重排 | 硅基流动（cloud.siliconflow.cn），向量化和重排一个 key 就够 | `SILICONFLOW_API_KEY` | 能直连。Gemini 向量化不对中国大陆、香港、澳门开放 |
-| 剧情回忆、记忆：判断模型 | 三家选一家：Jev（经 OpenRouter，`JEV_API_KEY`）、Cloudflare Workers AI（每天有免费额度）、阿里云百炼的决策模型 | 见 `.env.example`「判断模型」 | 推荐百炼；OpenRouter 要代理 |
+| 剧情回忆、记忆：判断模型 | 四家选一家：Jev（经 OpenRouter，`JEV_API_KEY`）、Cloudflare Workers AI（每天有免费额度）、阿里云百炼的决策模型、Gemini 的决策模型 | 见 `.env.example`「判断模型」 | 推荐百炼；OpenRouter、Gemini 要代理 |
 | 照片 | NovelAI，或者兼容的中转；还要配好判断模型 | `NOVELAI_*` | 要代理 |
 | 朋友圈无人配图（可选） | OpenAI 的 GPT Image（gpt-image-2 或更新），或者兼容的中转；要先配好照片那一行 | `GPT_IMAGE_*` | OpenAI 要代理（`EIDOLON_PROXY_SERVICES` 的 `gpt_image`） |
 | 通话立绘 | 不用申请服务，见「立绘」 | `EIDOLON_STAND_ASSETS_URL` | |
@@ -186,7 +186,7 @@ DASHSCOPE_API_KEY=用户的 key
 SONIOX_API_KEY=用户的 key
 ```
 
-**判断模型（三选一）**：
+**判断模型（四选一）**：
 
 - 阿里云百炼的决策模型（国内推荐）：要业务空间的 key 和业务空间 ID。key 要在那个业务空间下创建，ID 在控制台「业务空间管理」里看，形如 `llm-xxxx`。这个 key 和上面语音识别的 key 分开填。
 
@@ -208,6 +208,13 @@ SONIOX_API_KEY=用户的 key
 
   ```sh
   JEV_API_KEY=用户的 key
+  ```
+
+- Gemini 的决策模型（免费层级每天 10,000 次请求；不对中国大陆、香港、澳门开放，国内要代理）：在 aistudio.google.com/apikey 创建 key。公开部署要开通计费，免费层级的输入会用于改进 Google 的产品。
+
+  ```sh
+  JUDGE_PROVIDER=gemini
+  GEMINI_JUDGE_API_KEY=用户的 key
   ```
 
 **Gemini（向量化的另一个选择，不对中国大陆、香港、澳门开放）**：在 aistudio.google.com/apikey 创建 key，填 `EMBEDDING_PROVIDER=gemini` 和 `GEMINI_API_KEY`，重排照样要硅基流动。公开部署要开通计费，见 `.env.example`。

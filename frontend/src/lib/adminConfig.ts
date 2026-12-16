@@ -315,7 +315,7 @@ export const ITEM_SPECS: Record<ItemName, ItemSpec> = {
     rows: ["provider", "model", "account_id", "workspace_id", "region", "emotion_timeout", "api_key"],
     secrets: ["api_key"],
     form: [
-      { name: "provider", kind: "select", options: ["jev", "cloudflare", "bailian"] },
+      { name: "provider", kind: "select", options: ["jev", "cloudflare", "bailian", "gemini"] },
       { name: "model", kind: "text" },
       { name: "account_id", kind: "optionalText" },
       { name: "workspace_id", kind: "optionalText" },
