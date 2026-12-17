@@ -328,10 +328,10 @@ docker compose exec backend eidolon reembed
 | | Jev（默认） | Clef-flash | Clef | 百炼决策模型 | Gemini 决策模型 |
 |---|---|---|---|---|---|
 | 设置 | `JEV_API_KEY` | `JUDGE_PROVIDER=cloudflare` | 再加 `CLOUDFLARE_JUDGE_MODEL=clef` | `JUDGE_PROVIDER=bailian` | `JUDGE_PROVIDER=gemini` 加 `GEMINI_JUDGE_API_KEY` |
-| 价格（每百万输入 token，输出不收费） | $0.042 | $0.09 | $0.24 | 预览版限时免费 | 免费层级不收费，付费 $0.10 |
+| 价格（每百万输入 token，输出不收费） | $0.042（2026-12-31 前 $0.021） | $0.09 | $0.24 | 预览版限时免费 | 免费层级不收费，付费 $0.10 |
 | 每天的免费额度 | 无 | 约 2,000 次判断（好感度开着时约 860 次） | 约 750 次判断（好感度开着时约 320 次） | 未公布 | 10,000 次请求（每分钟 200 次、每分钟 50,000 输入 token） |
 
-- **Jev**：默认经 [OpenRouter](https://openrouter.ai/typesafe/jev-1.13) 调用，`JEV_API_KEY` 填 OpenRouter 的 key。也可以把 `JEV_BASE_URL` 换成 Vercel AI Gateway 或 TypeSafe 直连，写法见 `.env.example`。
+- **Jev**：默认经 [OpenRouter](https://openrouter.ai/typesafe/jev-1.16) 调用，`JEV_API_KEY` 填 OpenRouter 的 key。也可以把 `JEV_BASE_URL` 换成 Vercel AI Gateway 或 TypeSafe 直连，写法见 `.env.example`。
 - **Clef 和 Clef-flash**：Cloudflare 的判断模型，直连 Workers AI。Clef 的检索判断更准（在仓库的评测集上 94% 对 87%），但贵将近 3 倍。公开部署应开 Workers Paid：免费额度用完后，当天的判断都按失败处理。凭证怎么取见 `.env.example`。
 - **百炼决策模型**：阿里云百炼的 `decision-model-preview`，经业务空间的专属地址调用，延迟最低。检索判断和 Clef-flash 相当（89%），但好感度的判断偏高、分不清聊照片和要照片，所以只适合关了[好感度](#好感度和礼物)的部署；开着好感度时用 Jev。业务空间 ID 和 key 怎么取见 `.env.example`。
 - **Gemini 决策模型**：Google Gemini 的 `gemini-decision-2`（默认，也可填 `gemini-decision-1`），在 Gemini Developer API 的 Decisions API 上调用。免费层级的输入不收费，但内容会被 Google 用于改进产品；公开部署请开通计费。key 怎么取见 `.env.example`。在仓库的评测集上 `gemini-decision-2` 检索 98%、情绪 100%、照片和体贴 100%，好感度的级 92%（阈值见 `docs/deploy.md`）。

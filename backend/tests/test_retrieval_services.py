@@ -151,12 +151,12 @@ def judge_answering(
 @pytest.mark.parametrize(
     "retrieve, recall, about_producer, expected",
     [
-        (0.5, 0.2, 0.1, "references"),
-        (0.89, 0.03, 0.95, "references"),  # which carries memories too
-        (0.21, 0.01, 0.1, "nothing"),
+        (0.95, 0.2, 0.1, "references"),
+        (0.95, 0.03, 0.95, "references"),  # which carries memories too
+        (0.21, 0.01, 0.04, "nothing"),
         (0.21, 0.01, 0.95, "memories"),
-        (0.91, 0.96, 0.95, "recall"),
-        (0.4, 0.5, 0.1, "recall"),
+        (0.95, 0.96, 0.95, "recall"),
+        (0.4, 0.9, 0.1, "recall"),
     ],
 )
 async def test_jev_answers_what_the_turn_needs(
@@ -214,7 +214,7 @@ def test_jev_goes_through_openrouter_by_default(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("JEV_API_KEY", "or-key")
 
     assert JevSettings.from_env() == JevSettings(
-        "or-key", "typesafe/jev-1.13", "https://openrouter.ai/api/v1"
+        "or-key", "typesafe/jev-1.16", "https://openrouter.ai/api/v1"
     )
 
 

@@ -490,7 +490,7 @@ async def test_a_speech_recognition_override_that_fails_as_the_server_starts_fal
 
 JUDGE = "/api/admin/config/judge"
 JUDGE_THRESHOLDS = "/api/admin/config/judge_thresholds"
-JEV_AFFINITY = {"out_of_line": 0.7, "manipulation": 0.4, "photo": 0.5}
+JEV_AFFINITY = {"out_of_line": 0.93, "manipulation": 0.8, "photo": 0.5}
 """Jev's thresholds for affinity's two questions and the photo's, saved alongside as they are."""
 JEV_KEY = "env-jev-key-1111"
 CF_TOKEN = "cf-token-2222"
@@ -523,7 +523,7 @@ async def test_a_saved_judge_model_judges_the_next_turn_while_a_call_keeps_its_o
     browser: Browser,
 ):
     clients = FakeServiceClients(FakeLLM(REPLY, REPLY, REPLY))
-    # Recalled by Jev's 0.5, not by Clef-flash's 0.7; happy by Clef-flash's 0.4, not Jev's.
+    # Happy by Clef-flash's 0.4, not by Jev 1.16's 0.5; neither recalls at 0.6.
     clients.judge.retrieval = {"needs_retrieval": 0.1, "recall": 0.6, "about_producer": 0.1}
     clients.judge.emotion = {"开心": 0.45, "平静": 0.3}
     client = await admin_client(with_retrieval(make_client), judged, github, clients)
@@ -562,7 +562,7 @@ async def test_a_saved_judge_model_judges_the_next_turn_while_a_call_keeps_its_o
     assert recorded(client, "judge") == [
         ("api.cloudflare.com", "clef-flash", False),
         ("api.cloudflare.com", "clef-flash", False),
-        ("openrouter.ai", "typesafe/jev-1.13", False),
+        ("openrouter.ai", "typesafe/jev-1.16", False),
     ]
     shown = saved.json()["judge"]
     assert shown["status"] == "overridden"
@@ -673,16 +673,16 @@ async def test_the_recall_threshold_saved_judges_the_next_turn_until_the_family_
     make_client: ClientFactory, judged: Settings, github: FakeIdentityProvider
 ):
     clients = FakeServiceClients(FakeLLM(REPLY, REPLY, REPLY, REPLY))
-    clients.judge.retrieval = {"needs_retrieval": 0.1, "recall": 0.75, "about_producer": 0.1}
+    clients.judge.retrieval = {"needs_retrieval": 0.1, "recall": 0.88, "about_producer": 0.1}
     client = await admin_client(with_retrieval(make_client), judged, github, clients)
     conversation_id = await start_conversation(client)
-    await send_turn(client, conversation_id, "那次比赛怎么样")  # Jev's 0.5: recalled
+    await send_turn(client, conversation_id, "那次比赛怎么样")  # Jev 1.16's 0.87: recalled
 
     saved = await client.put(JUDGE_THRESHOLDS, json={"recall": 0.9, "emotion": 0.5, **JEV_AFFINITY})
     assert saved.status_code == 200, saved.text
     await send_turn(client, conversation_id, "那次比赛怎么样")  # 0.9: not recalled
     upgraded = await client.put(JUDGE, json={
-        "provider": "jev", "model": "typesafe/jev-1.14", "emotion_timeout": 1.5
+        "provider": "jev", "model": "typesafe/jev-1.16-20261216", "emotion_timeout": 1.5
     })
     assert upgraded.status_code == 200, upgraded.text
     await send_turn(client, conversation_id, "那次比赛怎么样")  # still 0.9
@@ -694,10 +694,10 @@ async def test_the_recall_threshold_saved_judges_the_next_turn_until_the_family_
     assert clients.llm.forbidden == [True, False, False, True]
     thresholds = saved.json()["judge_thresholds"]
     assert thresholds["status"] == "overridden"
-    assert thresholds["env"] == {"recall": 0.5, "emotion": 0.5} | JEV_AFFINITY
+    assert thresholds["env"] == {"recall": 0.87, "emotion": 0.5} | JEV_AFFINITY
     assert thresholds["effective"] == {"recall": 0.9, "emotion": 0.5} | JEV_AFFINITY
     kept = upgraded.json()["judge_thresholds"]
-    assert kept["status"] == "overridden" and kept["model"] == "typesafe/jev-1.14"
+    assert kept["status"] == "overridden" and kept["model"] == "typesafe/jev-1.16-20261216"
     assert kept["effective"] == {"recall": 0.9, "emotion": 0.5} | JEV_AFFINITY
     cleared = changed.json()["judge_thresholds"]
     assert cleared["status"] == "env" and cleared["override"] is None
@@ -724,7 +724,7 @@ async def test_judge_thresholds_saved_hold_for_the_models_family_whatever_env_ca
     saved = await first.put(JUDGE_THRESHOLDS, json={"recall": 0.9, "emotion": 0.6, **JEV_AFFINITY})
     assert saved.status_code == 200, saved.text
 
-    renamed = replace(judged, judge=JevSettings(JEV_KEY, "jev-1.14"))  # and upgraded
+    renamed = replace(judged, judge=JevSettings(JEV_KEY, "jev-1.16.0"))  # same family, another name
     restarted = await admin_client(factory, renamed, github, FakeServiceClients())
     await start(restarted)
 
@@ -748,7 +748,7 @@ async def test_judge_thresholds_saved_do_not_hold_once_env_has_another_family(
 
     shown = (await restarted.get(CONFIG)).json()["judge_thresholds"]
     assert shown["status"] == "failed"
-    assert "typesafe/jev-1.13" in shown["failure"]
+    assert "typesafe/jev-1.16" in shown["failure"]
     assert shown["effective"] == {
         "recall": 0.8, "emotion": 0.4, "out_of_line": 0.5, "manipulation": 0.5, "photo": 0.8
     }
@@ -769,7 +769,7 @@ async def test_judge_thresholds_saved_for_a_model_of_no_family_go_with_its_name(
 
     assert changed.status_code == 200, changed.text
     assert changed.json()["judge_thresholds"]["status"] == "env"
-    assert judging_by(client) == (0.5, 0.5)
+    assert judging_by(client) == (0.87, 0.5)
 
 
 async def test_a_judge_model_not_calibrated_is_warned_of_once_as_it_takes_effect(

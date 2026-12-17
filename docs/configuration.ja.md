@@ -328,10 +328,10 @@ docker compose exec backend eidolon reembed
 | | Jev（デフォルト） | Clef-flash | Clef | Model Studio の判断モデル | Gemini の判断モデル |
 |---|---|---|---|---|---|
 | 設定 | `JEV_API_KEY` | `JUDGE_PROVIDER=cloudflare` | さらに `CLOUDFLARE_JUDGE_MODEL=clef` | `JUDGE_PROVIDER=bailian` | `JUDGE_PROVIDER=gemini` と `GEMINI_JUDGE_API_KEY` |
-| 料金（入力 100 万トークンあたり、出力は無料） | $0.042 | $0.09 | $0.24 | プレビュー版は期間限定で無料 | 無料枠は無料、有料は $0.10 |
+| 料金（入力 100 万トークンあたり、出力は無料） | $0.042（2026-12-31 までは $0.021） | $0.09 | $0.24 | プレビュー版は期間限定で無料 | 無料枠は無料、有料は $0.10 |
 | 1 日の無料枠 | なし | 約 2,000 回の判断（好感度がオンなら約 860 回） | 約 750 回の判断（好感度がオンなら約 320 回） | 未公表 | 10,000 リクエスト（毎分 200 回、毎分 50,000 入力トークン） |
 
-- **Jev**：デフォルトでは [OpenRouter](https://openrouter.ai/typesafe/jev-1.13) 経由で呼び出し、`JEV_API_KEY` には OpenRouter のキーを設定します。`JEV_BASE_URL` を Vercel AI Gateway や TypeSafe への直接接続に変えることもでき、書き方は `.env.example` にあります。
+- **Jev**：デフォルトでは [OpenRouter](https://openrouter.ai/typesafe/jev-1.16) 経由で呼び出し、`JEV_API_KEY` には OpenRouter のキーを設定します。`JEV_BASE_URL` を Vercel AI Gateway や TypeSafe への直接接続に変えることもでき、書き方は `.env.example` にあります。
 - **Clef と Clef-flash**：Cloudflare の判断モデルで、Workers AI に直接つなぎます。Clef は検索の判断がより正確です（リポジトリの評価用データセットで 94% 対 87%）が、料金は 3 倍近くです。公開デプロイでは Workers Paid にしてください。無料枠を使い切ると、その日の判断はすべて失敗扱いになります。認証情報の取得方法は `.env.example` にあります。
 - **Model Studio の判断モデル**：Alibaba Cloud Model Studio の `decision-model-preview` で、ワークスペース専用のエンドポイントで呼び出し、遅延がいちばん小さいです。検索の判断は Clef-flash と同程度（89%）ですが、好感度を高めに判断し、写真の話と写真をねだる発言を区別できないため、[好感度](#好感度とプレゼント)をオフにしたデプロイにだけ向いています。好感度がオンなら Jev を使ってください。ワークスペース ID とキーの取得方法は `.env.example` にあります。
 - **Gemini の判断モデル**：Google Gemini の `gemini-decision-2`（デフォルト。`gemini-decision-1` も可）を Gemini Developer API の Decisions API で呼び出します。無料枠の入力は無料ですが、内容は Google の製品改善に使われます。公開デプロイでは課金を有効にしてください。キーの取得方法は `.env.example` にあります。リポジトリの評価セットでは `gemini-decision-2` は検索 98%、感情 100%、写真と気遣い 100%、好感度の段階 92% でした（しきい値は `docs/deploy.md`）。
