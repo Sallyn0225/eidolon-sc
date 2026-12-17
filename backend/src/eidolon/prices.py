@@ -117,6 +117,7 @@ PRESETS: dict[PriceKey, Price] = {
     ("stt-rt.soniox.com", "stt-rt-v6", "seconds"): Price(0.12, None, "USD", date(2026, 11, 29)),
     # The judge model, per million input tokens; output is free.
     **_tokens("openrouter.ai", {
+        "typesafe/jev-1.16": (0.042, 0),
         "typesafe/jev-1.13": (0.042, 0),
         "cloudflare/clef": (0.24, 0),
         "cloudflare/clef-flash": (0.09, 0),

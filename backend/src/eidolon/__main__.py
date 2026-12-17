@@ -1548,7 +1548,7 @@ def _parser() -> argparse.ArgumentParser:
     judge.add_argument(
         "--model",
         help="判断模型（默认取环境变量 JEV_MODEL 或 CLOUDFLARE_JUDGE_MODEL），"
-        "例如 typesafe/jev-1.13、clef、clef-flash",
+        "例如 typesafe/jev-1.16、clef、clef-flash",
     )
     judge.add_argument(
         "--file",

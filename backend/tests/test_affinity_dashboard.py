@@ -181,7 +181,7 @@ async def test_with_affinity_off_there_is_no_section(
 
 JUDGE = "/api/admin/config/judge"
 JUDGE_THRESHOLDS = "/api/admin/config/judge_thresholds"
-JEV = {"recall": 0.5, "emotion": 0.5, "out_of_line": 0.7, "manipulation": 0.4, "photo": 0.5}
+JEV = {"recall": 0.87, "emotion": 0.5, "out_of_line": 0.93, "manipulation": 0.8, "photo": 0.5}
 CLEF_FLASH = {
     "recall": 0.7, "emotion": 0.4, "out_of_line": 0.6, "manipulation": 0.6, "photo": 0.8
 }
@@ -205,8 +205,9 @@ async def test_the_affinity_thresholds_are_set_restored_and_cleared_with_another
     make_client: ClientFactory, settings: Settings, github: FakeIdentityProvider
 ):
     clients = FakeServiceClients()
-    # Neither by Jev's (0.7, 0.4) thresholds; both by those saved (0.6, 0.3); then neither
-    # again, back to Jev's; then out of line by Clef-flash's 0.6, the saved ones cleared.
+    # Neither by Jev 1.16's (0.93, 0.8) thresholds; both by those saved (0.6, 0.3); then
+    # neither again, back to Jev's; then out of line by Clef-flash's 0.6, the saved ones
+    # cleared.
     clients.judge.judgings = [judging(0.65, 0.35)] * 4
     client = make_client(FakeLLM(*[REPLY] * 4), clients=clients)
     conversation = await start_conversation(client)

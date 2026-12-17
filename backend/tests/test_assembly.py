@@ -167,7 +167,7 @@ async def test_the_judge_model_made_judges_both_on_the_thresholds_in_effect(
 ):
     services = Services()
     clients = FakeServiceClients(FakeLLM(REPLY, REPLY))
-    clients.judge.retrieval = {"needs_retrieval": 0.1, "recall": 0.6, "about_producer": 0.1}
+    clients.judge.retrieval = {"needs_retrieval": 0.1, "recall": 0.88, "about_producer": 0.1}
     clients.judge.emotion = {"开心": 0.6, "平静": 0.4}
     backend = build_faked(
         replace(settings, judge=JevSettings("jev-key")), clients=clients,
@@ -185,10 +185,10 @@ async def test_the_judge_model_made_judges_both_on_the_thresholds_in_effect(
         assert message is not None
         return message["emotion"]
 
-    await tell_mano(backend, "那次比赛怎么样")  # Jev's 0.5: recalled
+    await tell_mano(backend, "那次比赛怎么样")  # Jev 1.16's 0.87: recalled
     before = await felt()
-    await backend.config.save("judge_thresholds", {"recall": 0.7, "emotion": 0.7})
-    await tell_mano(backend, "那次比赛怎么样")  # 0.7: not recalled
+    await backend.config.save("judge_thresholds", {"recall": 0.9, "emotion": 0.7})
+    await tell_mano(backend, "那次比赛怎么样")  # 0.9: not recalled
     after = await felt()
 
     # A turn that recalled forbids the tool its model is offered all the same.

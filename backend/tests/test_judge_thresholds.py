@@ -36,6 +36,12 @@ ODD = JudgeThresholds(
     "model, family",
     [
         ("typesafe/jev-1.13", "jev"),
+        ("typesafe/jev-1.14", "jev"),  # calibrated alike, until 1.16 shifted the spread
+        ("typesafe/jev-1.16", "jev-1.16"),
+        ("typesafe/jev-1.16-20261216", "jev-1.16"),
+        ("jev-1.16.0", "jev-1.16"),
+        ("~typesafe/jev-latest", None),  # an alias moves, so it is not judged by a version's
+        ("typesafe/jev-1.17", None),  # a new Jev is not judged by the old one's thresholds
         ("Cloudflare/Clef-Flash", "clef-flash"),
         ("clef", "clef"),
         ("cloudflare/clef-2", None),  # a new Clef is not judged by the old one's thresholds
@@ -58,8 +64,8 @@ def test_a_known_model_gets_its_groups_thresholds(caplog: pytest.LogCaptureFixtu
     assert not caplog.records
 
 
-def test_an_unknown_model_gets_jevs(monkeypatch: pytest.MonkeyPatch):
-    monkeypatch.setitem(JUDGE_THRESHOLDS, "jev", ODD)
+def test_an_unknown_model_gets_the_default_jevs(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setitem(JUDGE_THRESHOLDS, "jev-1.16", ODD)
 
     assert judge_thresholds_for("someone/new-judge") == ODD
 
@@ -67,6 +73,7 @@ def test_an_unknown_model_gets_jevs(monkeypatch: pytest.MonkeyPatch):
 def test_only_an_unknown_model_is_warned_of(caplog: pytest.LogCaptureFixture):
     with caplog.at_level(logging.WARNING):
         warn_if_uncalibrated("typesafe/jev-1.14")
+        warn_if_uncalibrated("typesafe/jev-1.16")
         warn_if_uncalibrated("someone/new-judge")
 
     [warning] = caplog.records
@@ -77,7 +84,9 @@ def test_only_an_unknown_model_is_warned_of(caplog: pytest.LogCaptureFixture):
     "set_for, model, holds",
     [
         ("typesafe/jev-1.13", "jev-1.14", True),
-        ("typesafe/jev-1.13", "clef", False),
+        ("typesafe/jev-1.16", "jev-1.16.0", True),
+        ("typesafe/jev-1.13", "typesafe/jev-1.16", False),
+        ("typesafe/jev-1.16", "clef", False),
         ("someone/new-judge", "someone/new-judge", True),
         ("someone/new-judge", "jev-1.13", False),
     ],

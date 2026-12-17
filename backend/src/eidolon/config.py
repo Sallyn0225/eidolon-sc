@@ -229,7 +229,7 @@ DEFAULT_EMBEDDING_DIMENSIONS = 1536
 EMBEDDING_DIMENSIONS_RANGE = (128, 3072)
 
 DEFAULT_JEV_BASE_URL = "https://openrouter.ai/api/v1"
-DEFAULT_JEV_MODEL = "typesafe/jev-1.13"
+DEFAULT_JEV_MODEL = "typesafe/jev-1.16"
 """Pinned: a new Jev changes which turns retrieve, so moving to one is a choice, checked
 in a real conversation."""
 

@@ -221,11 +221,12 @@ docker compose -f docker-compose.prod.yml exec backend eidolon eval rerank --mod
 
 ## 校准判断模型阈值
 
-判断模型（Jev、Clef、Clef-flash、百炼的决策模型或 Gemini Decision 2，见[配置指南](configuration.md)的「对话中的检索」）对每个问题给出概率，达到阈值才算「是」。阈值按模型写在 `backend/src/eidolon/judge.py` 的 `JUDGE_THRESHOLDS` 里，Clef-flash 经 OpenRouter 和直连用同一组，百炼名字以 `decision-model` 开头的模型用同一组，Gemini 只有 `gemini-decision-2` 有自己的一组（Decision 1 校准不同，回退到 Jev 的并提示）；其他模型名用 Jev 的，并在启动日志里提示。情绪的最低概率可以用 `JUDGE_EMOTION_MIN_PROBABILITY` 覆盖，检索的三个阈值不能在 `.env` 里改。
+判断模型（Jev、Clef、Clef-flash、百炼的决策模型或 Gemini Decision 2，见[配置指南](configuration.md)的「对话中的检索」）对每个问题给出概率，达到阈值才算「是」。阈值按模型写在 `backend/src/eidolon/judge.py` 的 `JUDGE_THRESHOLDS` 里：Jev 1.16 有自己的一组，Jev 1.13 和 1.14 共用一组，Clef-flash 经 OpenRouter 和直连用同一组，百炼名字以 `decision-model` 开头的模型用同一组，Gemini 只有 `gemini-decision-2` 有自己的一组（Decision 1 校准不同，回退到 Jev 的并提示）；其他模型名（包括随版本移动的 Jev 别名）用当前默认 Jev 1.16 的阈值，并在启动日志里提示。情绪的最低概率可以用 `JUDGE_EMOTION_MIN_PROBABILITY` 覆盖，检索的三个阈值不能在 `.env` 里改。
 
 | | 要检索参考资料 | 问过去的经历 | 在说自己的事 | 情绪最低概率 | 不该说的话 | 操纵好感度 | 要照片 |
 |---|---|---|---|---|---|---|---|
-| Jev | 0.5 | 0.5 | 0.5 | 0.5 | 0.7 | 0.4 | 0.5 |
+| Jev 1.16 | 0.95 | 0.87 | 0.05 | 0.5 | 0.93 | 0.8 | 0.5 |
+| Jev 1.13、1.14 | 0.5 | 0.5 | 0.5 | 0.5 | 0.7 | 0.4 | 0.5 |
 | Clef | 0.5 | 0.8 | 0.1 | 0.4 | 0.5 | 0.5 | 0.8 |
 | Clef-flash | 0.5 | 0.7 | 0.3 | 0.4 | 0.6 | 0.6 | 0.8 |
 | 百炼决策模型 | 0.06 | 0.8 | 0.1 | 0.4 | 0.3 | 0.4 | 0.92 |
@@ -240,7 +241,7 @@ docker compose -f docker-compose.prod.yml exec backend eidolon eval judge --prov
 docker compose -f docker-compose.prod.yml exec backend eidolon eval judge --provider gemini --json /tmp/gemini.json
 ```
 
-不带 `--provider` 时用 `.env` 里配的那一家。定检索和情绪的阈值时（47 条检索、33 条情绪），检索判断的准确率 Jev 和 Clef 都是 94%，Clef-flash 87%；情绪准确率 Jev 100%，Clef 和 Clef-flash 都是 91%。定好感度两道是非题的阈值时（56 条），按映射算出的增减的准确率 Jev 96–100%、Clef 91%、Clef-flash 88%。定「要照片」的阈值时（38 条），三家都没有误判；漏判只有 Clef-flash 在检索和好感度都关着、这道题单独问时有 3 条。体贴题（71 条，2026-10-25）Jev 三档准确率 99%，平常的聊天和照常的加练没有判成不体贴的；问了它以后好感度三道题的结论 93% 不变，变了的都是两级概率几乎一样的。百炼的决策模型（2026-10-18，两遍结果完全一样）检索 89%，情绪 88%、点头 70%；好感度的级只对了 59%，偏向判高；要照片想不误判只能取 0.92，会漏掉一半，取舍见 `.scratch/bailian-judge/thresholds.md`。Gemini Decision 2（2026-12-16，免费层级 key，按 50,000 输入 token/分钟限速跑完，全部 399 条有回答）按表里的阈值检索 46/47（98%），情绪和点头 100%，好感度的级 92%、增减步长 95%，照片和体贴 100%；免费层级输入会被 Google 用于改进产品，完整数据见 `.scratch/gemini-judge/thresholds.md`。eval 集不大，换模型或改了判断的问题后，先跑一遍看概率分布再改阈值。
+不带 `--provider` 时用 `.env` 里配的那一家。Jev 1.16（2026-12-17，两遍完整 eval 对照 1.13，全部 399 条有回答）概率比 1.13 更极化：旧阈值下检索只有 41/47；按表里单独一组阈值后检索单独 43–44/47（91–94%，复核一遍 43/47，1.16 自己的概率每次有波动，边界个案会翻转）、和好感度题并进后也是 43–44/47，情绪 33/33、点头 32/33，好感度的级 89%、增减步长 91%，照片 38/38、体贴 70/71；完整数据见 `.scratch/jev-1.16/thresholds.md`。此前 Jev 1.13 在同一轮 eval 的基线（2026-12-17）检索 44/47（94%）、情绪 33/33、点头 30/33、好感度的级 87%、步长 88%、照片 38/38、体贴 70/71。定检索和情绪的阈值时（47 条检索、33 条情绪），Clef 检索 94%、Clef-flash 87%；情绪准确率 Clef 和 Clef-flash 都是 91%。定好感度两道是非题的阈值时（56 条），按映射算出的增减的准确率 Clef 91%、Clef-flash 88%。定「要照片」的阈值时（38 条），三家都没有误判；漏判只有 Clef-flash 在检索和好感度都关着、这道题单独问时有 3 条。体贴题（71 条，2026-10-25）Jev 三档准确率 99%，平常的聊天和照常的加练没有判成不体贴的；问了它以后好感度三道题的结论 93% 不变，变了的都是两级概率几乎一样的。百炼的决策模型（2026-10-18，两遍结果完全一样）检索 89%，情绪 88%、点头 70%；好感度的级只对了 59%，偏向判高；要照片想不误判只能取 0.92，会漏掉一半，取舍见 `.scratch/bailian-judge/thresholds.md`。Gemini Decision 2（2026-12-16，免费层级 key，按 50,000 输入 token/分钟限速跑完，全部 399 条有回答）按表里的阈值检索 46/47（98%），情绪和点头 100%，好感度的级 92%、增减步长 95%，照片和体贴 100%；免费层级输入会被 Google 用于改进产品，完整数据见 `.scratch/gemini-judge/thresholds.md`。eval 集不大，换模型或改了判断的问题后，先跑一遍看概率分布再改阈值。
 
 ## 记忆评测
 
@@ -635,7 +636,7 @@ uv run --env-file=../.env eidolon bar upload /path/to/VA11_extract/audio
 
   想让 `.env` 的值生效，在后台把这一项恢复成 `.env` 的值。
 - 重启时每一项覆盖都会再试调一次。试不通（例如那个 key 已经在服务商那边吊销了，或者换过 `EIDOLON_SECRET_KEY` 解不开了）时服务照常启动，这一项改用 `.env` 的值，日志里有一行以 `WARNING: the admin console's override of …` 开头、写明原因的警告，后台把它醒目地标为「覆盖已失效」。覆盖本身保留，直到你在后台修好或恢复它。
-- 判断模型的回忆阈值、情绪阈值是针对设置时选用的判断模型的 family（Jev、Clef、Clef-flash）设的：同一 family 里换写法或换版本（例如 `typesafe/jev-1.13` 换成 `jev-1.13` 或 `jev-1.14`），覆盖照常生效；换到别的 family 才失效。不属于任何 family 的模型，名字一变就失效。在后台换判断模型失效时，两个判断阈值的覆盖随之清掉；在 `.env` 里换的，覆盖保留但不生效（回到新模型的默认值），后台标为「覆盖已失效」并说明是为哪个模型设的，启动日志也有一行警告。重排的阈值照旧针对设置时的重排模型：在 `.env` 里换了重排模型，覆盖同样保留但不生效。没有校准过阈值的判断模型按 Jev 的阈值判断，它生效时（启动、后台保存或恢复判断模型时）日志里提醒一次。
+- 判断模型的回忆阈值、情绪阈值是针对设置时选用的判断模型的 family（Jev 1.16、Jev 1.13/1.14、Clef、Clef-flash）设的：同一 family 里换写法或换版本（例如 `typesafe/jev-1.16` 换成 `jev-1.16.0` 或 `typesafe/jev-1.16-20261216`，或 `jev-1.13` 换成 `jev-1.14`），覆盖照常生效；换到别的 family（例如 Jev 1.13 升到 1.16）才失效。随版本移动的别名（如 `jev-latest`）不属于任何 family，按当前默认 Jev 的阈值判断并提示。在后台换判断模型失效时，两个判断阈值的覆盖随之清掉；在 `.env` 里换的，覆盖保留但不生效（回到新模型的默认值），后台标为「覆盖已失效」并说明是为哪个模型设的，启动日志也有一行警告。重排的阈值照旧针对设置时的重排模型：在 `.env` 里换了重排模型，覆盖同样保留但不生效。没有校准过阈值的判断模型按 Jev 的阈值判断，它生效时（启动、后台保存或恢复判断模型时）日志里提醒一次。
 - 没有设 `EIDOLON_SECRET_KEY` 时，key 不能加密保存，后台里的各种 key 只能看不能改，其他项照常可以改。
 
 只能在 `.env` 里改、后台里只显示的项：管理者名单、`EIDOLON_SECRET_KEY`、OAuth、域名、WebRTC/TURN、备份、各种路径，以及向量化的服务和模型（换了要运行 `eidolon reembed` 全部重新计算，见上文）。改完照常 `up -d`。

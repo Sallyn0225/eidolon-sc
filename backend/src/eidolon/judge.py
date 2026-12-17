@@ -81,22 +81,34 @@ class JudgeThresholds:
     """Whether the user asks her for a photo (`photo_judge`)."""
 
 
-JudgeFamily = Literal["jev", "clef", "clef-flash", "decision-model", "gemini-decision-2"]
+JudgeFamily = Literal[
+    "jev-1.16", "jev", "clef", "clef-flash", "decision-model", "gemini-decision-2"
+]
 """The judge models with thresholds of their own, by whatever name and service they are
-reached: Clef-flash through OpenRouter judges as it does on Workers AI. Gemini Decision 1
+reached: Jev 1.16 is calibrated apart from Jev 1.13 and 1.14, whose probabilities it
+shifts; Clef-flash through OpenRouter judges as it does on Workers AI. Gemini Decision 1
 has none yet: it is calibrated differently from Decision 2, so it falls back to Jev's."""
 
 JUDGE_THRESHOLDS: dict[JudgeFamily, JudgeThresholds] = {
-    # Set by the judge eval (backend/eval/judge.toml); how each was chosen from the spread
-    # of probabilities is in .scratch/cloudflare-judge/issues/05-apply-eval-and-docs.md,
-    # and affinity's two (out_of_line, manipulation) in
-    # .scratch/affinity/issues/04-judge-eval-and-thresholds.md. Out of line is set high
-    # where its yes and no come close, as a turn wrongly out of line costs her affinity
-    # most: Jev finds a bare demand for affinity somewhat out of line, and Clef-flash a
-    # user telling her she is only a program. Asking for a photo, chosen in
-    # .scratch/photos/issues/23-photo-judge-calibration.md, is set where no turn not asking
-    # is taken for asking, better a photo asked for and not sent than one sent unasked: Jev
-    # is sure of no, and not so sure of a request made by asking to see something.
+    # Jev 1.16, its first LTSafe version, gives more decisive probabilities than 1.13 and
+    # 1.14: calibrated in .scratch/jev-1.16/thresholds.md (2026-12-17). The retrieval
+    # thresholds sit in the gaps the eval's probabilities leave; the two affinity ones
+    # are as high as the spread asks, where only a handful of turns expect yes.
+    "jev-1.16": JudgeThresholds(
+        needs_retrieval=0.95, recall=0.87, about_producer=0.05, emotion=0.5,
+        out_of_line=0.93, manipulation=0.8, photo=0.5,
+    ),
+    # Jev 1.13 and 1.14: set by the judge eval (backend/eval/judge.toml); how each was
+    # chosen from the spread of probabilities is in
+    # .scratch/cloudflare-judge/issues/05-apply-eval-and-docs.md, and affinity's two
+    # (out_of_line, manipulation) in .scratch/affinity/issues/04-judge-eval-and-thresholds.md.
+    # Out of line is set high where its yes and no come close, as a turn wrongly out of
+    # line costs her affinity most: Jev finds a bare demand for affinity somewhat out of
+    # line, and Clef-flash a user telling her she is only a program. Asking for a photo,
+    # chosen in .scratch/photos/issues/23-photo-judge-calibration.md, is set where no turn
+    # not asking is taken for asking, better a photo asked for and not sent than one sent
+    # unasked: Jev is sure of no, and not so sure of a request made by asking to see
+    # something.
     "jev": JudgeThresholds(
         needs_retrieval=0.5, recall=0.5, about_producer=0.5, emotion=0.5,
         out_of_line=0.7, manipulation=0.4, photo=0.5,
@@ -130,17 +142,22 @@ JUDGE_THRESHOLDS: dict[JudgeFamily, JudgeThresholds] = {
         out_of_line=0.9, manipulation=0.7, photo=0.5,
     ),
 }
-FALLBACK_FAMILY: JudgeFamily = "jev"
+FALLBACK_FAMILY: JudgeFamily = "jev-1.16"
 """Whose thresholds a model not in `JUDGE_THRESHOLDS` gets."""
 
 
 def judge_family(model: str) -> JudgeFamily | None:
-    """The group of `model`, named as any service names it (`typesafe/jev-1.13`,
-    `cloudflare/clef-flash`, `clef`); None for a model of none of them."""
+    """The group of `model`, named as any service names it (`typesafe/jev-1.16`,
+    `typesafe/jev-1.13`, `cloudflare/clef-flash`, `clef`); None for a model of none of
+    them, or a Jev alias whose version moves (`jev-latest`)."""
     name = model.rsplit("/", 1)[-1].lower()
     if name in ("clef", "clef-flash"):
         return name  # pyright: ignore[reportReturnType]  # checked above
-    if name == "jev" or name.startswith("jev-"):  # Jev is named by version, or as latest
+    if name == "jev-1.16" or name.startswith(("jev-1.16-", "jev-1.16.")):
+        return "jev-1.16"
+    if name in ("jev-1.13", "jev-1.14") or name.startswith((
+        "jev-1.13-", "jev-1.13.", "jev-1.14-", "jev-1.14."
+    )):
         return "jev"
     if name == "decision-model" or name.startswith("decision-model-"):  # as preview, or not
         return "decision-model"
