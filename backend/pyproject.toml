@@ -8,15 +8,15 @@ dependencies = [
     "cryptography>=50.0.2",
     "fastapi>=0.168.0",
     "holidays>=0.110",
-    "httpx[socks]>=0.28.1",
+    "httpx[socks]>=0.29.0",
     "loguru>=0.7.3",
     "numpy>=2.4.6",
     "pillow>=13.0.0",
     "pipecat-ai[fish,soniox,webrtc]>=1.17.0",
     "pyrage>=1.4.0",
-    "python-socks[asyncio]>=3.2.1",
+    "python-socks[asyncio]>=3.2.2",
     "tzdata>=2026.6",
-    "uvicorn[standard]>=0.54.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [project.scripts]
