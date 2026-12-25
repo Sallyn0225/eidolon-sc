@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-10-21",
+  "as_of": "2026-12-25",
   "office": {
     "name": "283プロダクション",
     "staff": [
@@ -8824,6 +8824,176 @@
       ],
       "sources": [
         "https://shinycolors.lantis.jp/releaseinfo/lacz-10374/"
+      ]
+    },
+    {
+      "catalog": "LACZ-10388〜9",
+      "title": "THE IDOLM@STER SHINY COLORS SOLO COLLECTION -shiny, the first REFRAC7IONS ” Still blue “",
+      "date": "2026-12-19",
+      "tracks": [
+        {
+          "title": "KoiKyun！ (櫻木真乃Ver.)",
+          "song": "KoiKyun！ (櫻木真乃Ver.)"
+        },
+        {
+          "title": "KoiKyun！ (風野灯織Ver.)",
+          "song": "KoiKyun！ (風野灯織Ver.)"
+        },
+        {
+          "title": "KoiKyun！ (八宮めぐるVer.)",
+          "song": "KoiKyun！ (八宮めぐるVer.)"
+        },
+        {
+          "title": "QUEEN OF THE PIRATES (月岡恋鐘Ver.)",
+          "song": "QUEEN OF THE PIRATES (月岡恋鐘Ver.)"
+        },
+        {
+          "title": "QUEEN OF THE PIRATES (田中摩美々Ver.)",
+          "song": "QUEEN OF THE PIRATES (田中摩美々Ver.)"
+        },
+        {
+          "title": "QUEEN OF THE PIRATES (白瀬咲耶Ver.)",
+          "song": "QUEEN OF THE PIRATES (白瀬咲耶Ver.)"
+        },
+        {
+          "title": "QUEEN OF THE PIRATES (三峰結華Ver.)",
+          "song": "QUEEN OF THE PIRATES (三峰結華Ver.)"
+        },
+        {
+          "title": "QUEEN OF THE PIRATES (幽谷霧子Ver.)",
+          "song": "QUEEN OF THE PIRATES (幽谷霧子Ver.)"
+        },
+        {
+          "title": "キラピコ.exe (小宮果穂Ver.)",
+          "song": "キラピコ.exe (小宮果穂Ver.)"
+        },
+        {
+          "title": "キラピコ.exe (園田智代子Ver.)",
+          "song": "キラピコ.exe (園田智代子Ver.)"
+        },
+        {
+          "title": "キラピコ.exe (西城樹里Ver.)",
+          "song": "キラピコ.exe (西城樹里Ver.)"
+        },
+        {
+          "title": "キラピコ.exe (杜野凛世Ver.)",
+          "song": "キラピコ.exe (杜野凛世Ver.)"
+        },
+        {
+          "title": "キラピコ.exe (有栖川夏葉Ver.)",
+          "song": "キラピコ.exe (有栖川夏葉Ver.)"
+        },
+        {
+          "title": "Sleepless Nights (大崎甘奈Ver.)",
+          "song": "Sleepless Nights (大崎甘奈Ver.)"
+        },
+        {
+          "title": "Sleepless Nights (大崎甜花Ver.)",
+          "song": "Sleepless Nights (大崎甜花Ver.)"
+        },
+        {
+          "title": "Sleepless Nights (桑山千雪Ver.)",
+          "song": "Sleepless Nights (桑山千雪Ver.)"
+        },
+        {
+          "title": "Future Transit (芹沢あさひVer.)",
+          "song": "Future Transit (芹沢あさひVer.)"
+        },
+        {
+          "title": "Future Transit (黛 冬優子Ver.)",
+          "song": "Future Transit (黛 冬優子Ver.)"
+        },
+        {
+          "title": "Future Transit (和泉愛依Ver.)",
+          "song": "Future Transit (和泉愛依Ver.)"
+        },
+        {
+          "title": "愛しき日々 (浅倉 透Ver.)",
+          "song": "愛しき日々 (浅倉 透Ver.)"
+        },
+        {
+          "title": "愛しき日々 (樋口円香Ver.)",
+          "song": "愛しき日々 (樋口円香Ver.)"
+        },
+        {
+          "title": "愛しき日々 (福丸小糸Ver.)",
+          "song": "愛しき日々 (福丸小糸Ver.)"
+        },
+        {
+          "title": "愛しき日々 (市川雛菜Ver.)",
+          "song": "愛しき日々 (市川雛菜Ver.)"
+        },
+        {
+          "title": "Fading Stars (七草にちかVer.)",
+          "song": "Fading Stars (七草にちかVer.)"
+        },
+        {
+          "title": "Fading Stars (緋田美琴Ver.)",
+          "song": "Fading Stars (緋田美琴Ver.)"
+        },
+        {
+          "title": "アイノウ (斑鳩ルカVer.)",
+          "song": "アイノウ (斑鳩ルカVer.)"
+        },
+        {
+          "title": "アイノウ (鈴木羽那Ver.)",
+          "song": "アイノウ (鈴木羽那Ver.)"
+        },
+        {
+          "title": "アイノウ (郁田はるきVer.)",
+          "song": "アイノウ (郁田はるきVer.)"
+        }
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "catalog": "LACA-25318",
+      "title": "THE IDOLM@STER SHINY COLORS Song for Prism OVERLAY OF HOPES / 泡沫に染まる",
+      "date": "2026-12-23",
+      "tracks": [
+        {
+          "title": "OVERLAY OF HOPES",
+          "song": "OVERLAY OF HOPES"
+        }
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/laca-25318/"
+      ]
+    },
+    {
+      "catalog": "LACM-24871",
+      "title": "THE IDOLM@STER SHINY COLORS Monad / EN",
+      "date": "2027-01-27",
+      "tracks": [
+        {
+          "title": "Monad",
+          "song": "Monad"
+        },
+        {
+          "title": "EN",
+          "song": "EN"
+        },
+        {
+          "title": "Monad (Game Size)",
+          "song": null
+        },
+        {
+          "title": "EN (Game Size)",
+          "song": null
+        },
+        {
+          "title": "Monad (Off Vocal)",
+          "song": null
+        },
+        {
+          "title": "EN (Off Vocal)",
+          "song": null
+        }
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacm-24871/"
       ]
     }
   ],
@@ -28591,6 +28761,451 @@
       ],
       "sources": [
         "https://shinycolors.lantis.jp/releaseinfo/lacz-10374/"
+      ]
+    },
+    {
+      "id": "KoiKyun！ (櫻木真乃Ver.)",
+      "title": "KoiKyun！ (櫻木真乃Ver.)",
+      "singers": [
+        "櫻木真乃"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "KoiKyun！ (風野灯織Ver.)",
+      "title": "KoiKyun！ (風野灯織Ver.)",
+      "singers": [
+        "風野灯織"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "KoiKyun！ (八宮めぐるVer.)",
+      "title": "KoiKyun！ (八宮めぐるVer.)",
+      "singers": [
+        "八宮めぐる"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "QUEEN OF THE PIRATES (月岡恋鐘Ver.)",
+      "title": "QUEEN OF THE PIRATES (月岡恋鐘Ver.)",
+      "singers": [
+        "月岡恋鐘"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "QUEEN OF THE PIRATES (田中摩美々Ver.)",
+      "title": "QUEEN OF THE PIRATES (田中摩美々Ver.)",
+      "singers": [
+        "田中摩美々"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "QUEEN OF THE PIRATES (白瀬咲耶Ver.)",
+      "title": "QUEEN OF THE PIRATES (白瀬咲耶Ver.)",
+      "singers": [
+        "白瀬咲耶"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "QUEEN OF THE PIRATES (三峰結華Ver.)",
+      "title": "QUEEN OF THE PIRATES (三峰結華Ver.)",
+      "singers": [
+        "三峰結華"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "QUEEN OF THE PIRATES (幽谷霧子Ver.)",
+      "title": "QUEEN OF THE PIRATES (幽谷霧子Ver.)",
+      "singers": [
+        "幽谷霧子"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "キラピコ.exe (小宮果穂Ver.)",
+      "title": "キラピコ.exe (小宮果穂Ver.)",
+      "singers": [
+        "小宮果穂"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "キラピコ.exe (園田智代子Ver.)",
+      "title": "キラピコ.exe (園田智代子Ver.)",
+      "singers": [
+        "園田智代子"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "キラピコ.exe (西城樹里Ver.)",
+      "title": "キラピコ.exe (西城樹里Ver.)",
+      "singers": [
+        "西城樹里"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "キラピコ.exe (杜野凛世Ver.)",
+      "title": "キラピコ.exe (杜野凛世Ver.)",
+      "singers": [
+        "杜野凛世"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "キラピコ.exe (有栖川夏葉Ver.)",
+      "title": "キラピコ.exe (有栖川夏葉Ver.)",
+      "singers": [
+        "有栖川夏葉"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Sleepless Nights (大崎甘奈Ver.)",
+      "title": "Sleepless Nights (大崎甘奈Ver.)",
+      "singers": [
+        "大崎甘奈"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Sleepless Nights (大崎甜花Ver.)",
+      "title": "Sleepless Nights (大崎甜花Ver.)",
+      "singers": [
+        "大崎甜花"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Sleepless Nights (桑山千雪Ver.)",
+      "title": "Sleepless Nights (桑山千雪Ver.)",
+      "singers": [
+        "桑山千雪"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Future Transit (芹沢あさひVer.)",
+      "title": "Future Transit (芹沢あさひVer.)",
+      "singers": [
+        "芹沢あさひ"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Future Transit (黛 冬優子Ver.)",
+      "title": "Future Transit (黛 冬優子Ver.)",
+      "singers": [
+        "黛冬優子"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Future Transit (和泉愛依Ver.)",
+      "title": "Future Transit (和泉愛依Ver.)",
+      "singers": [
+        "和泉愛依"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "愛しき日々 (浅倉 透Ver.)",
+      "title": "愛しき日々 (浅倉 透Ver.)",
+      "singers": [
+        "浅倉透"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "愛しき日々 (樋口円香Ver.)",
+      "title": "愛しき日々 (樋口円香Ver.)",
+      "singers": [
+        "樋口円香"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "愛しき日々 (福丸小糸Ver.)",
+      "title": "愛しき日々 (福丸小糸Ver.)",
+      "singers": [
+        "福丸小糸"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "愛しき日々 (市川雛菜Ver.)",
+      "title": "愛しき日々 (市川雛菜Ver.)",
+      "singers": [
+        "市川雛菜"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Fading Stars (七草にちかVer.)",
+      "title": "Fading Stars (七草にちかVer.)",
+      "singers": [
+        "七草にちか"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "Fading Stars (緋田美琴Ver.)",
+      "title": "Fading Stars (緋田美琴Ver.)",
+      "singers": [
+        "緋田美琴"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "アイノウ (斑鳩ルカVer.)",
+      "title": "アイノウ (斑鳩ルカVer.)",
+      "singers": [
+        "斑鳩ルカ"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "アイノウ (鈴木羽那Ver.)",
+      "title": "アイノウ (鈴木羽那Ver.)",
+      "singers": [
+        "鈴木羽那"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "アイノウ (郁田はるきVer.)",
+      "title": "アイノウ (郁田はるきVer.)",
+      "singers": [
+        "郁田はるき"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACZ-10388〜9"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacz-10388_9/"
+      ]
+    },
+    {
+      "id": "OVERLAY OF HOPES",
+      "title": "OVERLAY OF HOPES",
+      "singers": [
+        "風野灯織",
+        "月岡恋鐘",
+        "園田智代子",
+        "大崎甘奈",
+        "芹沢あさひ",
+        "浅倉透",
+        "七草にちか",
+        "斑鳩ルカ"
+      ],
+      "special_unit": null,
+      "releases": [
+        "LACA-25318"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/laca-25318/"
+      ]
+    },
+    {
+      "id": "Monad",
+      "title": "Monad",
+      "singers": [
+        "幽谷霧子",
+        "浅倉透"
+      ],
+      "special_unit": "Fumage",
+      "releases": [
+        "LACM-24871"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacm-24871/",
+        "https://fujiwarahaji.me/disc/5852"
+      ]
+    },
+    {
+      "id": "EN",
+      "title": "EN",
+      "singers": [
+        "幽谷霧子",
+        "浅倉透"
+      ],
+      "special_unit": "Fumage",
+      "releases": [
+        "LACM-24871"
+      ],
+      "sources": [
+        "https://shinycolors.lantis.jp/releaseinfo/lacm-24871/",
+        "https://fujiwarahaji.me/disc/5852"
       ]
     }
   ],
@@ -49302,9 +49917,247 @@
           ],
           "absent": [],
           "sources": [
-            "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1"
+            "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1",
+            "https://imas-db.jp/song/event/shinycolors_refrac7ions_sb.html"
           ],
-          "setlist": []
+          "setlist": [
+            {
+              "title": "カウントダウンラブ",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "KAWAII♡めたもる交響曲",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "キミ恋Cue世主♡",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "また明日",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "輝きにかわる",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "We can go now!",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "相合学舎",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "SUPER DUPER DREAMER",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "散花-sanka-",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "BEAST MODE",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Broken Halo",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "紅花-benibana-",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "還り水-KAERIMIZU-",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Karma",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Ring Ring Ringの魔法",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "AnsokuKaku45°",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Monad",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "街角メランコリー",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "ロンリー・デイト水性白書",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Real Mind Shakes",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "NEO THEORY FANTASY",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "アイノウ",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "ボーダーレス・ノンストレス",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Oh Yeah!!",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "完全上昇DAYS",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Tokyo自由系*ガール",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "My time",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "24:00 Lazy Blue",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Spread the Wings!!",
+              "singers": [
+                "櫻木真乃",
+                "風野灯織",
+                "八宮めぐる",
+                "月岡恋鐘",
+                "幽谷霧子",
+                "三峰結華",
+                "田中摩美々",
+                "白瀬咲耶",
+                "小宮果穂",
+                "西城樹里",
+                "杜野凛世",
+                "有栖川夏葉",
+                "桑山千雪",
+                "大崎甘奈",
+                "大崎甜花",
+                "芹沢あさひ",
+                "黛冬優子",
+                "和泉愛依",
+                "浅倉透",
+                "樋口円香",
+                "福丸小糸",
+                "市川雛菜",
+                "七草にちか",
+                "緋田美琴",
+                "斑鳩ルカ",
+                "鈴木羽那",
+                "郁田はるき"
+              ],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "OVERLAY OF HOPES",
+              "singers": [
+                "櫻木真乃",
+                "風野灯織",
+                "八宮めぐる",
+                "月岡恋鐘",
+                "幽谷霧子",
+                "三峰結華",
+                "田中摩美々",
+                "白瀬咲耶",
+                "小宮果穂",
+                "西城樹里",
+                "杜野凛世",
+                "有栖川夏葉",
+                "桑山千雪",
+                "大崎甘奈",
+                "大崎甜花",
+                "芹沢あさひ",
+                "黛冬優子",
+                "和泉愛依",
+                "浅倉透",
+                "樋口円香",
+                "福丸小糸",
+                "市川雛菜",
+                "七草にちか",
+                "緋田美琴",
+                "斑鳩ルカ",
+                "鈴木羽那",
+                "郁田はるき"
+              ],
+              "dancers": [],
+              "brand": null
+            }
+          ]
         },
         {
           "date": "2026-12-20",
@@ -49341,9 +50194,249 @@
           ],
           "absent": [],
           "sources": [
-            "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1"
+            "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1",
+            "https://imas-db.jp/song/event/shinycolors_refrac7ions_sb.html"
           ],
-          "setlist": []
+          "setlist": [
+            {
+              "title": "ボーダーレス・ノンストレス",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Oh Yeah!!",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "完全上昇DAYS",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "ビーチブレイバー",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "常咲の庭",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "GOTCHA",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "学祭革命夜明け前",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Karma",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Ring Ring Ringの魔法",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "AnsokuKaku45°",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Monad",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "街角メランコリー",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "ロンリー・デイト水性白書",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "SUPER DUPER DREAMER",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "散花-sanka-",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "BEAST MODE",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Broken Halo",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "紅花-benibana-",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "還り水-KAERIMIZU-",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Forbidden Paradise",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "ハピリリ",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "過純性ブリーチ",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Tokyo自由系*ガール",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "My time",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "24:00 Lazy Blue",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "カウントダウンラブ",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "KAWAII♡めたもる交響曲",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "キミ恋Cue世主♡",
+              "singers": [],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "Spread the Wings!!",
+              "singers": [
+                "櫻木真乃",
+                "風野灯織",
+                "八宮めぐる",
+                "月岡恋鐘",
+                "幽谷霧子",
+                "三峰結華",
+                "田中摩美々",
+                "白瀬咲耶",
+                "小宮果穂",
+                "園田智代子",
+                "西城樹里",
+                "杜野凛世",
+                "有栖川夏葉",
+                "桑山千雪",
+                "大崎甘奈",
+                "大崎甜花",
+                "芹沢あさひ",
+                "黛冬優子",
+                "和泉愛依",
+                "浅倉透",
+                "樋口円香",
+                "福丸小糸",
+                "市川雛菜",
+                "七草にちか",
+                "緋田美琴",
+                "斑鳩ルカ",
+                "鈴木羽那",
+                "郁田はるき"
+              ],
+              "dancers": [],
+              "brand": null
+            },
+            {
+              "title": "OVERLAY OF HOPES",
+              "singers": [
+                "櫻木真乃",
+                "風野灯織",
+                "八宮めぐる",
+                "月岡恋鐘",
+                "幽谷霧子",
+                "三峰結華",
+                "田中摩美々",
+                "白瀬咲耶",
+                "小宮果穂",
+                "園田智代子",
+                "西城樹里",
+                "杜野凛世",
+                "有栖川夏葉",
+                "桑山千雪",
+                "大崎甘奈",
+                "大崎甜花",
+                "芹沢あさひ",
+                "黛冬優子",
+                "和泉愛依",
+                "浅倉透",
+                "樋口円香",
+                "福丸小糸",
+                "市川雛菜",
+                "七草にちか",
+                "緋田美琴",
+                "斑鳩ルカ",
+                "鈴木羽那",
+                "郁田はるき"
+              ],
+              "dancers": [],
+              "brand": null
+            }
+          ]
         }
       ],
       "sources": [
@@ -49376,6 +50469,90 @@
       ],
       "sources": [
         "https://idolmaster-official.jp/live_event/shinycolors_orchestra_RC/",
+        "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1"
+      ]
+    },
+    {
+      "name": "THE IDOLM@STER SHINY COLORS 10-1th LIVE つまりは光、そして踊り場",
+      "days": [
+        {
+          "date": "2027-04-17",
+          "venue": "東京体育館",
+          "performers": [
+            "櫻木真乃",
+            "風野灯織",
+            "八宮めぐる",
+            "月岡恋鐘",
+            "田中摩美々",
+            "白瀬咲耶",
+            "三峰結華",
+            "幽谷霧子",
+            "小宮果穂",
+            "西城樹里",
+            "杜野凛世",
+            "有栖川夏葉",
+            "大崎甘奈",
+            "大崎甜花",
+            "桑山千雪",
+            "芹沢あさひ",
+            "黛冬優子",
+            "和泉愛依",
+            "樋口円香",
+            "福丸小糸",
+            "市川雛菜",
+            "七草にちか",
+            "緋田美琴",
+            "斑鳩ルカ",
+            "鈴木羽那",
+            "郁田はるき"
+          ],
+          "absent": [],
+          "sources": [
+            "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1"
+          ],
+          "setlist": []
+        },
+        {
+          "date": "2027-04-18",
+          "venue": "東京体育館",
+          "performers": [
+            "櫻木真乃",
+            "風野灯織",
+            "八宮めぐる",
+            "月岡恋鐘",
+            "田中摩美々",
+            "白瀬咲耶",
+            "三峰結華",
+            "幽谷霧子",
+            "小宮果穂",
+            "西城樹里",
+            "杜野凛世",
+            "有栖川夏葉",
+            "大崎甘奈",
+            "大崎甜花",
+            "桑山千雪",
+            "芹沢あさひ",
+            "黛冬優子",
+            "和泉愛依",
+            "浅倉透",
+            "樋口円香",
+            "福丸小糸",
+            "市川雛菜",
+            "七草にちか",
+            "緋田美琴",
+            "斑鳩ルカ",
+            "鈴木羽那",
+            "郁田はるき"
+          ],
+          "absent": [],
+          "sources": [
+            "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1"
+          ],
+          "setlist": []
+        }
+      ],
+      "sources": [
+        "https://idolmaster-official.jp/live_event/shinycolors_9th/",
         "https://wikiwiki.jp/shinycolors/%E3%83%A9%E3%82%A4%E3%83%96%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E6%83%85%E5%A0%B1"
       ]
     },
