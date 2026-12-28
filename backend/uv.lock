@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -566,7 +566,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "pyopenjtalk-plus", specifier = ">=0.4.1.post10" },
+    { name = "pyopenjtalk-plus", specifier = ">=0.4.1.post11" },
     { name = "pyright", specifier = ">=1.1.414" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "pytest-asyncio", specifier = ">=1.5.0" },
@@ -2065,7 +2065,7 @@ wheels = [
 
 [[package]]
 name = "pyopenjtalk-plus"
-version = "0.4.1.post10"
+version = "0.4.1.post11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -2075,24 +2075,28 @@ dependencies = [
     { name = "sudachipy" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/29/5d/966296aac74e8fa5c9c586f82df920b9d629da5968f5a86a27b286688f6c/pyopenjtalk_plus-0.4.1.post10.tar.gz", hash = "sha256:cda6a562a9cb80fbc21d151f0f0264ecd368afa3dfee51dbd7bcfdcb57df5e40", size = 25495232, upload-time = "2026-10-21T02:47:49.401Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/78/17557c47e57cb28d923326f6b7437316a634cdff269106b20fab44105731/pyopenjtalk_plus-0.4.1.post11.tar.gz", hash = "sha256:030f774945f967ce8e15a7c014ecfb0d2ed0ed01c74777ae21721a03590dfbf1", size = 25466869, upload-time = "2026-12-17T12:23:09.516Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a8/a7/9ca7909162baf4f8c1ce19a25a1936768cc4ccaf22a9dfb80d8fa6aa0869/pyopenjtalk_plus-0.4.1.post10-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:fdc82c574642801748ac647a365af0b64862feba7635fcc78db8ef76418b7f1b", size = 26345410, upload-time = "2026-10-21T02:46:56.948Z" },
-    { url = "https://files.pythonhosted.org/packages/9c/8c/0527dfb82dc43e4561ef47e6b92f05903fa4f3e65fd2dac58681c681863d/pyopenjtalk_plus-0.4.1.post10-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:c475ba08166a7013644804cc18c64f25916116368aadf5488651f115594df056", size = 32454251, upload-time = "2026-10-21T02:46:59.985Z" },
-    { url = "https://files.pythonhosted.org/packages/70/13/efdbebfc28c1b6c0844088779d95216da7684ca9bcda57833a968d1d8e9c/pyopenjtalk_plus-0.4.1.post10-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:239c2fe9d6fb97a3c14ccfaabee91f44c7953d36b34249c7e05884eecbebc93d", size = 32573858, upload-time = "2026-10-21T02:47:03.149Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/30/08d3abffe900a89eeb5066795ecf948ae90ff706366d5923629974190066/pyopenjtalk_plus-0.4.1.post10-cp311-cp311-win_amd64.whl", hash = "sha256:f824404c6bf8cf703265b9f57ba9cf1b37ffa0260bfc430842fbbe6a738d00f7", size = 25596207, upload-time = "2026-10-21T02:47:06.499Z" },
-    { url = "https://files.pythonhosted.org/packages/24/4d/feb3ec5543ff87677cbcee132580bb5a7613beda87422970ee572f3e3fa5/pyopenjtalk_plus-0.4.1.post10-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:86dc600d96a2c558e7e5d4cf9e5f3bbb58d3da082e16442955f84bfff588f930", size = 26340167, upload-time = "2026-10-21T02:47:09.785Z" },
-    { url = "https://files.pythonhosted.org/packages/fd/86/8b1b9c7f43d8efc498f6acfe464da40848be08d0e2e4ff27070eceb1f2ae/pyopenjtalk_plus-0.4.1.post10-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:02826d42b23e3aae30330f93edc417e004ed8faf7fd76fcc9d66bc3239086ed0", size = 32405334, upload-time = "2026-10-21T02:47:13.321Z" },
-    { url = "https://files.pythonhosted.org/packages/61/e3/ed0c245ce3498790e93557763c4c25c833ffdf76d1e1dc7b49a67544c57c/pyopenjtalk_plus-0.4.1.post10-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d5ad80a032b9bb8cbc2c8e89f6022a1b1ed27edfb4eeb61ec66ece0d4df417cb", size = 32524741, upload-time = "2026-10-21T02:47:16.369Z" },
-    { url = "https://files.pythonhosted.org/packages/e2/96/3e29ad3a1a90de0822c9abc5f68acc98ccfe2c27b62692a1d2e2a762fabb/pyopenjtalk_plus-0.4.1.post10-cp312-cp312-win_amd64.whl", hash = "sha256:c3c033fae4ef69311885781191bf213662e56f19ec415736e05b26f60a20e5d6", size = 25587940, upload-time = "2026-10-21T02:47:19.819Z" },
-    { url = "https://files.pythonhosted.org/packages/55/d8/d4b9a6cfcab6fd58e038fd6fe77bfbea857a1069ec6f862d08b44a3f9d97/pyopenjtalk_plus-0.4.1.post10-cp313-cp313-macosx_10_13_universal2.whl", hash = "sha256:822b3ed9c1ac77b9917b23e40c291e5f5339c65457b9b97f1d8b017cc3324511", size = 26339899, upload-time = "2026-10-21T02:47:23.145Z" },
-    { url = "https://files.pythonhosted.org/packages/f6/4d/4e91f4c4e2ddd0d35892cf91bcf72290d5454e00c6a2ac956ea4cdebc7e1/pyopenjtalk_plus-0.4.1.post10-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:8bb35980a2ea023b3bc3a795e103baef98df51ca61ab636822ac0ab8d230567d", size = 32400851, upload-time = "2026-10-21T02:47:26.379Z" },
-    { url = "https://files.pythonhosted.org/packages/9f/64/57f37fe2fdf11edd9e074948c81f444113a72e6b92a21e77a8616c89b78c/pyopenjtalk_plus-0.4.1.post10-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5dfdbca536a7eacd0dce62de8885a0743869aebaa3db92470538e107b93ef865", size = 32525663, upload-time = "2026-10-21T02:47:29.909Z" },
-    { url = "https://files.pythonhosted.org/packages/96/cd/56bc0ec02dc3c10b22bc4849eac61bc494c712d7b1335c3e96f42dfddf16/pyopenjtalk_plus-0.4.1.post10-cp313-cp313-win_amd64.whl", hash = "sha256:c5c71610746acebeba3fd4bff595a0a7066128e5a18c53fdfe3f8ea0dea6530f", size = 25587982, upload-time = "2026-10-21T02:47:33.144Z" },
-    { url = "https://files.pythonhosted.org/packages/a4/c0/c1545a33de124c7b311312d1dd49909c7ac045dd37d16c22cb23019fb87c/pyopenjtalk_plus-0.4.1.post10-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:9b3ca60aa9c1058fdb30eed332b1e998b82235dca6e4423d69ed6a912bae52ef", size = 26355287, upload-time = "2026-10-21T02:47:36.025Z" },
-    { url = "https://files.pythonhosted.org/packages/bc/42/858c1aa95bcc68952958e1630d95f709749f426a7a9f513a13cf4f4b8a6c/pyopenjtalk_plus-0.4.1.post10-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:121b96178d4f290112652f57954f86611dbedda337f35ce73f535d4b54d2bb58", size = 32401275, upload-time = "2026-10-21T02:47:39.717Z" },
-    { url = "https://files.pythonhosted.org/packages/95/af/fa2def1f89ca3641f9cde10057a7b963e0b3a53c98354a6723e5c28197e8/pyopenjtalk_plus-0.4.1.post10-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ae4f09c9063ba9209ed05e0703d878b42e20d54af397293050f62502b64e9cc7", size = 32503704, upload-time = "2026-10-21T02:47:42.898Z" },
-    { url = "https://files.pythonhosted.org/packages/d8/e9/dce1c859e228c91683dacbbf20735374859ffc0486afb705146dc9477201/pyopenjtalk_plus-0.4.1.post10-cp314-cp314-win_amd64.whl", hash = "sha256:5e40a2fa9bf8c63009873d3ab392b4dac34e0d54c15026660b1e1abbe8b574e9", size = 26278090, upload-time = "2026-10-21T02:47:46.233Z" },
+    { url = "https://files.pythonhosted.org/packages/63/bc/97c578e593bfceb89c235a60ca3e83d554463a6a83601fa57f93013b5cbf/pyopenjtalk_plus-0.4.1.post11-cp311-cp311-macosx_10_9_universal2.whl", hash = "sha256:010cb31061353f5a55bc698b4d65f08ba92e0538452d64fbe1d6f8307be2b30f", size = 26330017, upload-time = "2026-12-17T12:21:33.675Z" },
+    { url = "https://files.pythonhosted.org/packages/38/1d/4bc0f9f78771e3dc4b9c3b7526a0344fbc72bf75c0fde80b314316ff01d3/pyopenjtalk_plus-0.4.1.post11-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:486395f1ed0c75b2272db9d00ce938ad445058f3b298843bd009a4640b38ee6c", size = 32440898, upload-time = "2026-12-17T12:21:38.716Z" },
+    { url = "https://files.pythonhosted.org/packages/40/d2/40b2d7b2081ce865a5dca535fbd428d52c0fe8e0d8b0e6990b69ce9b389c/pyopenjtalk_plus-0.4.1.post11-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:180bf2ad315bdd7944a7d94f9a6a1c86c399a74aadadeb0a26d0c59e6d0e76ee", size = 32551384, upload-time = "2026-12-17T12:21:43.937Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/7f/1fa69b03ae537b750974b9c81d3adc8026f89755575dca7f088c1cb2f419/pyopenjtalk_plus-0.4.1.post11-cp311-cp311-win_amd64.whl", hash = "sha256:b93196e9f418f06fbcbd9ea49bff4b7507c4fb2d05b6cf83c6aad72dd2ff4fe5", size = 25573644, upload-time = "2026-12-17T12:21:48.297Z" },
+    { url = "https://files.pythonhosted.org/packages/78/1d/adf509a45177e23fc052685ca88a6f4d9be78b3cbe849c4b1157e1a103d0/pyopenjtalk_plus-0.4.1.post11-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:1aa4e1069c89a69f34e467500a527c87c495ea7feb9a5596f4385e3f28719f17", size = 26325927, upload-time = "2026-12-17T12:21:52.192Z" },
+    { url = "https://files.pythonhosted.org/packages/24/50/a9bfc1431a473c080c67de61289ebd5ba9c8d29295b778899ec8c13d7225/pyopenjtalk_plus-0.4.1.post11-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5ffd9b3ff8adef2e520b412906669c407d87456b8e19812143e82135ed9db1e0", size = 32409200, upload-time = "2026-12-17T12:21:57.142Z" },
+    { url = "https://files.pythonhosted.org/packages/89/50/d69bdd96400691711294f4f37dbca8a571661e8f769e493865441f38ec99/pyopenjtalk_plus-0.4.1.post11-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b4e651dab5fbf8d1d2086a0cae00c020cc19190127907cc28f04e4687e58073f", size = 32534278, upload-time = "2026-12-17T12:22:02.544Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/d3/ab8af26e2afaf30c96b9cc1454910dcb49c5f077830edf1bbdcaa306dc8f/pyopenjtalk_plus-0.4.1.post11-cp312-cp312-win_amd64.whl", hash = "sha256:5c6f803d4e17311adaabef3a699072a9d38abbcda42656739083376184c5fe8f", size = 25565845, upload-time = "2026-12-17T12:22:07.434Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/31/673ff0615d3fe7ad00ef50f54a3cd68e924e7dabf0bfb1f2ac76099d2ebf/pyopenjtalk_plus-0.4.1.post11-cp313-cp313-macosx_10_13_universal2.whl", hash = "sha256:76fcc7c9c6092b43325938782a896ec94d231b8467961f6fea7b71b531e26293", size = 26326170, upload-time = "2026-12-17T12:22:11.713Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/34/710cc2b401a73b0cccddbdd94511b217c5f5b1db73bed112854b5ba6673a/pyopenjtalk_plus-0.4.1.post11-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:14a8b487c685147602d450719c1235e1086960cab47e04b3a88c6bc9cf900b95", size = 32411693, upload-time = "2026-12-17T12:22:17.286Z" },
+    { url = "https://files.pythonhosted.org/packages/46/36/403409d0c819cfc1befc203aacdaa8e19c56d2795e272959689474367d24/pyopenjtalk_plus-0.4.1.post11-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:0b2ffc11b130647fea48537c8334c1d50270deea814614b6eace07bc2dc4dabb", size = 32535383, upload-time = "2026-12-17T12:22:22.252Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/76/c1206e632c2f27a6977435df69ce13a9c44854389514b5d3125b3e087315/pyopenjtalk_plus-0.4.1.post11-cp313-cp313-win_amd64.whl", hash = "sha256:f6665d3a7686902fceefa90a1e6943cbe27c782e903d01a35f5d1df3d6730ceb", size = 25566156, upload-time = "2026-12-17T12:22:25.986Z" },
+    { url = "https://files.pythonhosted.org/packages/28/7d/84091a038ef30a43732eb527e2ccd08a48e915cc4e68954fc5d50c76046b/pyopenjtalk_plus-0.4.1.post11-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:76d4e1fdce31a76d02abac0af4d9afa3b6b89e83ffecb9466a47f2f13f3b4c97", size = 26338743, upload-time = "2026-12-17T12:22:29.648Z" },
+    { url = "https://files.pythonhosted.org/packages/45/75/4d4ae05dccce338b82e2de7647b506064ac0e7d33fc897fd5ecaa4e31dcd/pyopenjtalk_plus-0.4.1.post11-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:503d4310410a0c64d00df229ab435db87318bee70969d7ee5fbbc43ddacea64e", size = 32405725, upload-time = "2026-12-17T12:22:34.501Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/fb/1073b05954b07e0ae9cee358ab1e6442512e371d5a1246db037663ced4a7/pyopenjtalk_plus-0.4.1.post11-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:aae41d1e37436822328e891abef49ee2140fe206c411e04af21e1c8df9d87176", size = 32513011, upload-time = "2026-12-17T12:22:39.145Z" },
+    { url = "https://files.pythonhosted.org/packages/06/e8/87700e861cd0f26a642b67a6c433d38f3c2b747f1581ccfbfd43504ee4da/pyopenjtalk_plus-0.4.1.post11-cp314-cp314-win_amd64.whl", hash = "sha256:1edb08d680506e059b7865ed02ec43545810c278f3c2711bd41a378ae4773b2f", size = 26254840, upload-time = "2026-12-17T12:22:43.567Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/ab/a243cef45e591270598e1ce3eea926b86c340c0a47006f8ce932c540e69d/pyopenjtalk_plus-0.4.1.post11-cp315-cp315-macosx_10_15_universal2.whl", hash = "sha256:130a322c321471ad547aed54719f3378bf98875ad47cc83930680baad0f1664f", size = 26337918, upload-time = "2026-12-17T12:22:47.885Z" },
+    { url = "https://files.pythonhosted.org/packages/39/42/fc3329dab0bbc8e57d1c0d7e18875f883c7e23fd5b957c7eed7a3e3f54e4/pyopenjtalk_plus-0.4.1.post11-cp315-cp315-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:142b1d4827542e950014fd3311a40320d70124bafab9b8141b3430ac131f91a8", size = 32410883, upload-time = "2026-12-17T12:22:53.895Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/e5/65aa2ee3dc18ba5e661670540ccd019412ffc73976f95ed1874173f067f0/pyopenjtalk_plus-0.4.1.post11-cp315-cp315-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:25e685bb31a40f9ea61e07e480d4caf2e4e8bc9a9e0f86325c40bb537734edef", size = 32528631, upload-time = "2026-12-17T12:22:59.856Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/f6/01d6953f46143002edd165787343e3dbce1341115a9b88d634ada89e7e25/pyopenjtalk_plus-0.4.1.post11-cp315-cp315-win_amd64.whl", hash = "sha256:ba300c7423fe900cdb2073a4340b2a4fa006af6712e7204eb10751cc3a7fe565", size = 26256965, upload-time = "2026-12-17T12:23:04.808Z" },
 ]
 
 [[package]]
