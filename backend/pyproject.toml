@@ -5,7 +5,7 @@ description = "Eidolon-SC backend: conversation engine and API"
 requires-python = ">=3.11"
 license = "AGPL-3.0-or-later"
 dependencies = [
-    "cryptography>=50.0.2",
+    "cryptography>=51.0.1",
     "fastapi>=0.168.0",
     "holidays>=0.110",
     "httpx[socks]>=0.29.0",
