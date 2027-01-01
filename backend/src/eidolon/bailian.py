@@ -27,7 +27,9 @@ import json
 import logging
 import unicodedata
 import uuid
+from collections import deque
 from collections.abc import AsyncGenerator, Awaitable, Callable, Sequence
+from dataclasses import dataclass
 from functools import partial
 from http import HTTPStatus
 from typing import Any
@@ -89,6 +91,46 @@ MODEL_PARAMETERS: dict[str, dict[str, Any]] = {
 `intermediate_result_enabled` defaults to false on `qwen-audio-4-asr-streaming` (while the
 Chinese docs say true) and document it as a 4-only parameter, so sending it only for 4-asr
 guarantees live interim transcripts across regions without sending it to 3.1."""
+
+CONTEXT_MODELS: frozenset[str] = frozenset({"qwen-audio-4-asr-streaming"})
+"""Models that receive conversation context (`input.context` and `continue-task`). 4-asr
+bills audio duration only; 3.1 bills input tokens."""
+
+MAX_CONTEXT_TURNS = 5
+MAX_CONTEXT_TURN_CHARS = 400
+MAX_CONTEXT_USER_CHARS = 200
+
+
+@dataclass(frozen=True)
+class ContextTurn:
+    """One dialogue turn passed as ASR recognition context."""
+
+    user: str
+    assistant: str = ""
+
+
+def format_context(turns: Sequence[ContextTurn]) -> list[dict[str, Any]]:
+    """Format up to `MAX_CONTEXT_TURNS` valid turns for DashScope `input.context`, keeping
+    each turn within `MAX_CONTEXT_TURN_CHARS` characters."""
+    valid: list[tuple[str, str]] = []
+    for turn in turns:
+        user = " ".join(turn.user.split())
+        if not user:
+            continue
+        assistant = " ".join(turn.assistant.split())
+        valid.append((user, assistant))
+    encoded: list[dict[str, Any]] = []
+    for user, assistant in valid[-MAX_CONTEXT_TURNS:]:
+        if not assistant:
+            user = user[:MAX_CONTEXT_TURN_CHARS]
+        elif len(user) + len(assistant) > MAX_CONTEXT_TURN_CHARS:
+            user_limit = max(MAX_CONTEXT_USER_CHARS, MAX_CONTEXT_TURN_CHARS - len(assistant))
+            user = user[:user_limit]
+            assistant = assistant[: MAX_CONTEXT_TURN_CHARS - len(user)]
+        encoded.append({"role": "user", "content": [{"type": "input_text", "text": user}]})
+        if assistant:
+            encoded.append({"role": "assistant", "content": [{"type": "text", "text": assistant}]})
+    return encoded
 
 HOT_WORD_WEIGHT = 4
 """How strongly each hot word is listened out for, of 1 to 5: what DashScope recommends.
@@ -173,6 +215,7 @@ class BailianSTTService(ProxiedWebsocket, WebsocketSTTService):
         model: str,
         region: BailianRegion | None,
         hot_words: Sequence[str] = (),
+        context: Sequence[ContextTurn] = (),
         proxy: Callable[[], str | None] = lambda: None,
         **kwargs: Any,
     ) -> None:
@@ -187,6 +230,13 @@ class BailianSTTService(ProxiedWebsocket, WebsocketSTTService):
         self._model = model
         self._region: BailianRegion | None = region
         self._hot_words = tuple(hot_words)
+        self._supports_context = model in CONTEXT_MODELS
+        self._context: deque[ContextTurn] = deque(
+            (turn for turn in context if turn.user.strip()) if self._supports_context else (),
+            maxlen=MAX_CONTEXT_TURNS,
+        )
+        self._context_pending = False
+        self._context_task: asyncio.Task | None = None
         self._task_id: str | None = None
         self._finished = asyncio.Event()  # the task has finished, told to
         self._receive_task: asyncio.Task | None = None
@@ -240,14 +290,62 @@ class BailianSTTService(ProxiedWebsocket, WebsocketSTTService):
             except Exception as e:
                 log.warning("could not send audio to Alibaba Cloud Model Studio: %s", e)
 
+    def _can_send_context(self) -> bool:
+        return (
+            self._supports_context
+            and not self._disconnecting
+            and self._websocket is not None
+            and self._task_id is not None
+            and self._websocket.state is State.OPEN
+        )
+
+    def add_context(self, turn: ContextTurn) -> None:
+        """Append `turn` to the sliding context window and schedule sending the full
+        window to the active task without blocking the caller."""
+        if not self._supports_context or not turn.user.strip():
+            return
+        self._context.append(turn)
+        self._context_pending = True
+        self._schedule_context_flush()
+
+    def _schedule_context_flush(self) -> None:
+        if self._context_pending and self._context_task is None and self._can_send_context():
+            self._context_task = self.create_task(self._flush_context())
+
+    async def _flush_context(self) -> None:
+        try:
+            while self._context_pending and self._can_send_context():
+                self._context_pending = False
+                await self._send_context()
+        finally:
+            self._context_task = None
+            if self._context_pending and self._can_send_context():
+                self._schedule_context_flush()
+
+    async def _send_context(self) -> None:
+        if not self._can_send_context():
+            return
+        websocket, task_id = self._websocket, self._task_id
+        assert websocket is not None and task_id is not None
+        encoded = format_context(self._context)
+        if not encoded:
+            return
+        try:
+            await websocket.send(_continue_task_message(task_id, encoded))
+        except Exception as e:
+            log.warning("could not send context to Alibaba Cloud Model Studio: %s", e)
+
     async def _connect(self) -> None:
-        await self._connect_websocket()
         await super()._connect()
+        await self._connect_websocket()
         if self._websocket is not None and self._receive_task is None:
             self._receive_task = self.create_task(self._receive_task_handler(self._report_error))
 
     async def _disconnect(self) -> None:
         await super()._disconnect()
+        if self._context_task is not None:
+            await self.cancel_task(self._context_task)
+            self._context_task = None
         if self._receive_task is not None:
             await self.cancel_task(self._receive_task)
             self._receive_task = None
@@ -259,9 +357,15 @@ class BailianSTTService(ProxiedWebsocket, WebsocketSTTService):
         if self._websocket is not None and self._websocket.state is State.OPEN:
             return
         regions: list[BailianRegion] = [self._region] if self._region else list(REGION_URLS)
+        sent_context = tuple(self._context)
         try:
             websocket, self._task_id, self._region = await _start_task(
-                self._websocket_connect, self._api_key, self._model, regions, self._hot_words
+                self._websocket_connect,
+                self._api_key,
+                self._model,
+                regions,
+                self._hot_words,
+                sent_context,
             )
         except _Refused as e:
             await self.push_error(
@@ -273,6 +377,8 @@ class BailianSTTService(ProxiedWebsocket, WebsocketSTTService):
             return
         self._websocket = websocket
         self._finished = asyncio.Event()
+        self._context_pending = self._supports_context and tuple(self._context) != sent_context
+        self._schedule_context_flush()
         await self._end_utterance()  # one the lost connection left open, reconnecting
         await self._call_event_handler("on_connected")
 
@@ -295,6 +401,9 @@ class BailianSTTService(ProxiedWebsocket, WebsocketSTTService):
             return
         await self._cancel_keepalive_task()  # no audio may follow
         self._disconnecting = True  # DashScope closes the connection once it has finished
+        if self._context_task is not None:
+            await self.cancel_task(self._context_task)
+            self._context_task = None
         try:
             if self._held:
                 await websocket.send(bytes(self._held))
@@ -359,6 +468,7 @@ async def _start_task(
     model: str,
     regions: Sequence[BailianRegion],
     hot_words: Sequence[str] = (),
+    context: Sequence[ContextTurn] = (),
 ) -> tuple[ClientConnection, str, BailianRegion]:
     """A connection with a recognition task started on it, listening out for `hot_words`,
     the task's id, and the region, the first of `regions` whose handshake takes `api_key`.
@@ -376,7 +486,7 @@ async def _start_task(
             refused.append((region, status))
             continue
         try:
-            task_id = await _run_task(websocket, model, hot_words)
+            task_id = await _run_task(websocket, model, hot_words, context)
         except BaseException:
             await websocket.close()
             raise
@@ -386,13 +496,21 @@ async def _start_task(
     raise _Refused(f"key 无效，{names}地域都不接受（HTTP {statuses}）")
 
 
-async def _run_task(websocket: ClientConnection, model: str, hot_words: Sequence[str]) -> str:
+async def _run_task(
+    websocket: ClientConnection,
+    model: str,
+    hot_words: Sequence[str],
+    context: Sequence[ContextTurn] = (),
+) -> str:
     """Start a recognition task with `model`, listening out for `hot_words`; its id, once
     it has started."""
     task_id = uuid.uuid4().hex
     parameters = {**PARAMETERS, **MODEL_PARAMETERS.get(model, {})}
     if hot_words:
         parameters["vocabulary"] = _vocabulary(hot_words)
+    task_input: dict[str, Any] = {}
+    if model in CONTEXT_MODELS and (encoded := format_context(context)):
+        task_input["context"] = encoded
     await websocket.send(json.dumps({
         "header": {"action": "run-task", "task_id": task_id, "streaming": "duplex"},
         "payload": {
@@ -401,7 +519,7 @@ async def _run_task(websocket: ClientConnection, model: str, hot_words: Sequence
             "function": "recognition",
             "model": model,
             "parameters": parameters,
-            "input": {},
+            "input": task_input,
         },
     }))
     async with asyncio.timeout(START_TIMEOUT):
@@ -424,6 +542,13 @@ def _vocabulary(hot_words: Sequence[str]) -> dict[str, int]:
     return {
         w: LATIN_HOT_WORD_WEIGHT if w in super_words else HOT_WORD_WEIGHT for w in hot_words
     }
+
+
+def _continue_task_message(task_id: str, context: list[dict[str, Any]]) -> str:
+    return json.dumps({
+        "header": {"action": "continue-task", "task_id": task_id, "streaming": "duplex"},
+        "payload": {"input": {"context": context}},
+    })
 
 
 def _finish_task_message(task_id: str) -> str:
