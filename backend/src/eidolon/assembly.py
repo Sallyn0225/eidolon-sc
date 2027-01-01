@@ -56,7 +56,7 @@ from eidolon.housekeeping import keep_tidy
 from eidolon.loop_lag import watch_the_loop
 from eidolon.randomness import Random, secure_random
 from eidolon.clock import Clock, utc_now
-from eidolon.config import DEFAULT_BAILIAN_STT_MODEL, Settings
+from eidolon.config import Settings
 from eidolon.corpus import StoryCorpus
 from eidolon.cycle_records import CycleRecords
 from eidolon.cycles import Cycles
@@ -297,19 +297,17 @@ def build(
     if identity_providers is None:
         identity_providers = open_identity_providers(settings.github, settings.google)
         closers.extend(p.aclose for p in identity_providers.values())
-    # Users' own DashScope keys hear with the deployer's model, or the default one where the
-    # deployer chose Soniox.
-    bailian_model = (
-        settings.bailian_stt_model if settings.stt_provider == "bailian"
-        else DEFAULT_BAILIAN_STT_MODEL
-    )
+    # Every Bailian call and check (whether configured in .env, switched in admin live
+    # config, or on a user's own key) uses `settings.bailian_stt_model`, which defaults to
+    # `DEFAULT_BAILIAN_STT_MODEL` unless pinned via `BAILIAN_STT_MODEL`.
     # Each of the deployer's services, and users' own keys, through the proxy or direct, as
     # the configuration in effect has it at each request; their clients are made on these.
     routes = ProxyRoutes(settings.proxy)
     closers.append(routes.aclose)
     readings = load_readings(readings_path(settings.characters_path))
     speech = speech or SpeechServices(
-        bailian_model, readings, hot_words(readings, characters.values(), world), routes=routes
+        settings.bailian_stt_model, readings, hot_words(readings, characters.values(), world),
+        routes=routes,
     )
     activity = ActivityLog(database, clock)
     closers.append(activity.aclose)

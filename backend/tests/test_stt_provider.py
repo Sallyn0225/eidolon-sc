@@ -222,6 +222,22 @@ def test_a_call_on_a_dashscope_key_is_heard_by_alibaba_cloud_model_studio():
 # A user's own key is tried, before it is kept, on the service they chose.
 
 
+async def test_a_pinned_bailian_model_applies_even_when_env_starts_on_soniox(
+    monkeypatch: pytest.MonkeyPatch, dashscope: FakeDashScope, started: list[Backend],
+):
+    monkeypatch.setenv("BAILIAN_STT_MODEL", "qwen-audio-3.1-asr-flash-streaming")
+    dashscope.keys["live-dashscope-key"] = "beijing"
+
+    assert await serve() == 0
+
+    [backend] = started
+    key = await backend.speech.check_stt("bailian", "live-dashscope-key", own=False)
+
+    assert key == SttKey("bailian", "live-dashscope-key", "beijing")
+    [task] = dashscope.tasks
+    assert task.run_task["payload"]["model"] == "qwen-audio-3.1-asr-flash-streaming"
+
+
 async def test_a_users_dashscope_key_is_tried_with_the_deployers_model_and_found_its_region(
     dashscope: FakeDashScope,
 ):
