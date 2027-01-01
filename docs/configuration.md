@@ -175,7 +175,7 @@ docker compose cp backend:/data/drafts/mano.md characters/sheets/mano.md
 | `STT_PROVIDER` | 服务 | 需要的 key | 模型 |
 |---|---|---|---|
 | `soniox`（默认） | Soniox | `SONIOX_API_KEY` | Pipecat 默认的 Soniox 实时模型 |
-| `bailian` | 阿里云百炼 | `DASHSCOPE_API_KEY`，北京、新加坡地域都可以，自动判断 | `qwen-audio-3.1-asr-flash-streaming`（`BAILIAN_STT_MODEL`），要先在百炼控制台开通 |
+| `bailian` | 阿里云百炼 | `DASHSCOPE_API_KEY`，北京、新加坡地域都可以，自动判断 | 默认 `qwen-audio-4-asr-streaming`（也可用 `BAILIAN_STT_MODEL` 改回 `qwen-audio-3.1-asr-flash-streaming`），要先在百炼控制台开通 |
 
 > [!WARNING]
 > 选阿里云百炼时，后端启动时会试调一次 key，调不通就拒绝启动。公开部署用北京地域的 key 时，**陌生用户的声音会送到中国内地处理，按中国法律保存**；隐私说明里写明了这一点。
@@ -594,7 +594,7 @@ docker compose exec backend eidolon user usage <用户 ID>            # 最近 2
 |---|---|---|
 | LLM | 接口类型、base_url、key、模型名 | 扮演角色（文字、通话和酒吧的光顾）、提炼记忆 |
 | 语音合成（Fish Audio） | key | 通话中她的声音和朗读，音色照旧取自角色配置；朗读用它时不计入限额 |
-| 语音识别（Soniox 或阿里云百炼） | 服务商和 key | 通话中听用户说话；与部署者选哪家无关 |
+| 语音识别（Soniox 或阿里云百炼） | 服务商和 key | 通话中听用户说话；与部署者选哪家无关。阿里云百炼跟随部署的 `BAILIAN_STT_MODEL`（默认 `qwen-audio-4-asr-streaming`），需在百炼控制台开通该模型 |
 | 生图 | 接口形式、接口地址、key、模型 | 她发来的照片（文字和通话），不计入照片张数；部署者的画风照样生效，一次一张 |
 
 - **只存在浏览器里**：key 只保存在用户的浏览器里（按账号分开），每次回合、通话、朗读或光顾时随请求发给服务器，只在处理期间（光顾是到这次光顾结束）留在内存里，不写进数据库、日志或备份（[ADR-0017](adr/0017-own-api-keys-stay-in-the-browser.md)）。换设备或清除浏览器数据后要重新填。

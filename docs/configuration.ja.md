@@ -175,7 +175,7 @@ docker compose cp backend:/data/drafts/mano.md characters/sheets/mano.md
 | `STT_PROVIDER` | サービス | 必要なキー | モデル |
 |---|---|---|---|
 | `soniox`（デフォルト） | Soniox | `SONIOX_API_KEY` | Pipecat デフォルトの Soniox リアルタイムモデル |
-| `bailian` | Alibaba Cloud Model Studio | `DASHSCOPE_API_KEY`。北京・シンガポールどちらのリージョンでもよく、自動で判別します | `qwen-audio-3.1-asr-flash-streaming`（`BAILIAN_STT_MODEL`）。先に Model Studio のコンソールで有効にしておく必要があります |
+| `bailian` | Alibaba Cloud Model Studio | `DASHSCOPE_API_KEY`。北京・シンガポールどちらのリージョンでもよく、自動で判別します | デフォルトは `qwen-audio-4-asr-streaming`（`BAILIAN_STT_MODEL` で `qwen-audio-3.1-asr-flash-streaming` も指定可能）。先に Model Studio のコンソールで有効にしておく必要があります |
 
 > [!WARNING]
 > Alibaba Cloud Model Studio を選ぶと、バックエンドは起動時にキーを一度試し、呼び出せなければ起動を拒否します。公開デプロイで北京リージョンのキーを使うと、**見知らぬユーザーの声が中国本土で処理され、中国の法律のもとで保存されます**。プライバシーポリシーにはこの点を明記しています。
@@ -588,7 +588,7 @@ docker compose exec backend eidolon user usage <ユーザー ID>            # �
 |---|---|---|
 | LLM | インターフェースの種類・base_url・キー・モデル名 | アイドルを演じる（テキスト・通話・バーへの来店）、メモリーの抽出 |
 | 音声合成（Fish Audio） | キー | 通話中の彼女の声と読み上げ。音声はキャラクター設定のまま。これを使った読み上げはカウントされません |
-| 音声認識（Soniox または Alibaba Cloud Model Studio） | サービスとキー | 通話中にユーザーの声を聞き取る。デプロイした人の選択とは関係ない |
+| 音声認識（Soniox または Alibaba Cloud Model Studio） | サービスとキー | 通話中にユーザーの声を聞き取る。デプロイした人の選択とは関係ない。Alibaba Cloud Model Studio はデプロイ側の `BAILIAN_STT_MODEL`（デフォルトは `qwen-audio-4-asr-streaming`）を使い、コンソールでそのモデルを有効にしておく必要がある |
 | 画像生成 | 形式・アドレス・キー・モデル | 彼女が送ってくる写真（テキストと通話）。写真の枚数には数えない。デプロイした人の画風はそのまま効き、1 回 1 枚 |
 
 - **ブラウザーにだけ保存**：キーはユーザーのブラウザーにだけ（アカウントごとに分けて）保存され、ターン・通話・読み上げ・来店のたびにリクエストと一緒にサーバーへ送られます。処理している間（来店ではその来店が終わるまで）だけメモリーに置かれ、データベース・ログ・バックアップには書き込まれません（[ADR-0017](adr/0017-own-api-keys-stay-in-the-browser.md)）。端末を変えたり、ブラウザーのデータを消したりしたときは入力し直しが必要です。

@@ -170,7 +170,24 @@ async def test_the_task_asks_for_the_measured_recognition_and_is_finished_at_the
         "vad_model": "near_meeting_16k",
         "language_hints": ["zh", "ja"],
         "heartbeat": True,
+        "intermediate_result_enabled": True,
     }
+    assert task.finished
+
+
+async def test_the_3_1_model_does_not_ask_for_4_only_intermediate_result_parameter(
+    dashscope: FakeDashScope,
+):
+    dashscope.keys[KEY] = "beijing"
+
+    await hear(BailianSTTService(
+        api_key=KEY, model="qwen-audio-3.1-asr-flash-streaming", region=None
+    ))
+
+    [task] = dashscope.tasks
+    payload = task.run_task["payload"]
+    assert payload["model"] == "qwen-audio-3.1-asr-flash-streaming"
+    assert "intermediate_result_enabled" not in payload["parameters"]
     assert task.finished
 
 

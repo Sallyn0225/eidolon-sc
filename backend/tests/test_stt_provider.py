@@ -20,6 +20,7 @@ from eidolon.bailian import BailianSTTService
 from eidolon.call import SpeechServices
 from eidolon.config import DEFAULT_BAILIAN_STT_MODEL, Settings, SttKey
 from eidolon.own_keys import BroughtKeys, OwnKeyRejected
+from eidolon.prices import PRESETS, amount
 from tests.conftest import CharacterConfig
 from tests.fakes import FakeDashScope
 
@@ -74,11 +75,32 @@ def test_without_the_chosen_services_key_there_is_no_deployers_key_for_speech_re
     assert Settings.from_env().stt_key is None
 
 
+def test_bailian_stt_model_accepts_the_previous_3_1_model_alongside_the_4_default(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    assert Settings.from_env().bailian_stt_model == "qwen-audio-4-asr-streaming"
+
+    monkeypatch.setenv("BAILIAN_STT_MODEL", "qwen-audio-3.1-asr-flash-streaming")
+
+    assert Settings.from_env().bailian_stt_model == "qwen-audio-3.1-asr-flash-streaming"
+
+
+def test_bailian_4_asr_duration_prices_are_preset_for_both_regions():
+    beijing = PRESETS[("dashscope.aliyuncs.com", "qwen-audio-4-asr-streaming", "seconds")]
+    singapore = PRESETS[("dashscope-intl.aliyuncs.com", "qwen-audio-4-asr-streaming", "seconds")]
+
+    assert (beijing.input, beijing.output, beijing.currency) == (0.9, None, "CNY")
+    assert (singapore.input, singapore.output, singapore.currency) == (0.18, None, "USD")
+    assert amount(beijing, "seconds", 3600, None) == pytest.approx(0.9)
+    assert amount(singapore, "seconds", 3600, None) == pytest.approx(0.18)
+
+
 @pytest.mark.parametrize(
     ("name", "value"),
     [
         ("STT_PROVIDER", "aliyun"),
         ("BAILIAN_STT_MODEL", "qwen-audio-3.0-asr-flash-streaming"),
+        ("BAILIAN_STT_MODEL", "qwen3-asr-flash-realtime"),
         ("BAILIAN_STT_MODEL", "fun-asr-realtime"),
     ],
 )

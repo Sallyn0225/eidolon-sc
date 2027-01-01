@@ -201,10 +201,11 @@ def with_proxy_password(url: str, password: str | None) -> str:
 BailianRegion = Literal["beijing", "singapore"]
 """Where a DashScope key works: each region's keys are refused in the other."""
 
-DEFAULT_BAILIAN_STT_MODEL = "qwen-audio-3.1-asr-flash-streaming"
-BAILIAN_STT_MODELS = (DEFAULT_BAILIAN_STT_MODEL,)
-"""The models Alibaba Cloud Model Studio may recognize speech with: those that take turns
-as the call needs (ticket bailian-stt 01). The 3.0 model and fun-asr-realtime speak the
+DEFAULT_BAILIAN_STT_MODEL = "qwen-audio-4-asr-streaming"
+BAILIAN_STT_MODELS = (DEFAULT_BAILIAN_STT_MODEL, "qwen-audio-3.1-asr-flash-streaming")
+"""The models Alibaba Cloud Model Studio may recognize speech with: both speak the same
+duplex WebSocket protocol with `vad_model: "near_meeting_16k"` (turn-taking was originally
+measured on 3.1 in ticket bailian-stt 01). The 3.0 model and fun-asr-realtime speak the
 same protocol, but without `vad_model` a cough comes out as an empty sentence, or as 「咳咳。」."""
 
 

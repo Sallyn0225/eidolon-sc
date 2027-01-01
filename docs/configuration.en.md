@@ -175,7 +175,7 @@ Speech recognition is one of two services, chosen with `STT_PROVIDER`, and the w
 | `STT_PROVIDER` | Service | Required key | Model |
 |---|---|---|---|
 | `soniox` (default) | Soniox | `SONIOX_API_KEY` | Pipecat's default Soniox real-time model |
-| `bailian` | Alibaba Cloud Model Studio | `DASHSCOPE_API_KEY`; Beijing and Singapore region keys both work, detected automatically | `qwen-audio-3.1-asr-flash-streaming` (`BAILIAN_STT_MODEL`), which must first be activated in the Model Studio console |
+| `bailian` | Alibaba Cloud Model Studio | `DASHSCOPE_API_KEY`; Beijing and Singapore region keys both work, detected automatically | `qwen-audio-4-asr-streaming` by default (`qwen-audio-3.1-asr-flash-streaming` is also supported via `BAILIAN_STT_MODEL`), which must first be activated in the Model Studio console |
 
 > [!WARNING]
 > With Alibaba Cloud Model Studio, the backend tries the key once at startup and refuses to start if the try fails. In a public deployment with a Beijing region key, **strangers' voices are processed in mainland China and kept under Chinese law**; the privacy notice says so.
@@ -588,7 +588,7 @@ By default, the deployer pays for everything. Users can enter their own keys on 
 |---|---|---|
 | LLM | Protocol, base_url, key, model name | Playing the character (text, calls and bar visits), extracting memories |
 | Speech synthesis (Fish Audio) | Key | Her voice in calls and read aloud; the voice still comes from the character configuration. Read-alouds on it don't count |
-| Speech recognition (Soniox or Alibaba Cloud Model Studio) | Provider and key | Hearing the user in calls; independent of the deployer's choice |
+| Speech recognition (Soniox or Alibaba Cloud Model Studio) | Provider and key | Hearing the user in calls; independent of the deployer's choice. Model Studio uses the deployment's `BAILIAN_STT_MODEL` (`qwen-audio-4-asr-streaming` by default), which must be activated in the Model Studio console |
 | Image generation | Format, address, key, model | The photos she sends (text and calls), not counted toward photos per hour; the deployer's art style still applies, one picture at a time |
 
 - **Kept only in the browser**: Keys are stored only in the user's browser (separately for each account). They are sent to the server with each turn, call, read-aloud or visit, stay in its memory only while it is handled (for a visit, until the visit ends), and are never written to the database, logs or backups ([ADR-0017](adr/0017-own-api-keys-stay-in-the-browser.md)). After switching devices or clearing browser data, they must be entered again.

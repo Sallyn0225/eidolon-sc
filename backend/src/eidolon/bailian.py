@@ -10,8 +10,8 @@ it so far each time, until the sentence ends (`sentence_end`). The first of a se
 with words in it (not the empty one DashScope sends as soon as it hears a voice, nor its
 heartbeats) starts the utterance; the sentence's end ends it, transcribed unless it came
 to no words (a cough, say). Near-field voice detection (`vad_model`) is what keeps coughs
-from being heard as sentences at all; the model and parameters are those measured in
-ticket bailian-stt 01. The call's hot words (`hot_words`) go with the task as its
+from being heard as sentences at all (first measured on 3.1 in ticket bailian-stt 01,
+shared by 4-asr). The call's hot words (`hot_words`) go with the task as its
 `vocabulary`, made for the task alone: no hot word list is kept on anyone's account.
 
 DashScope ends a task sent nothing for 23 seconds, so while no audio comes (the
@@ -77,9 +77,18 @@ PARAMETERS: dict[str, Any] = {
     "language_hints": ["zh", "ja"],
     "heartbeat": True,
 }
-"""Each task's: near-field voice detection, which hears no sentence in a cough, Chinese and
-Japanese, and heartbeats. How long a pause ends a sentence is DashScope's default (1.3 s),
-which has it end about 1.0–1.2 s after the last word."""
+"""Each task's: near-field voice detection (`near_meeting_16k`, measured on 3.1 in ticket
+bailian-stt 01 and supported by 4-asr), Chinese and Japanese (both within 4-asr's
+interim-result language set), and heartbeats. How long a pause ends a sentence is
+DashScope's default (800 ms on 4-asr, about 1.3 s on 3.1)."""
+
+MODEL_PARAMETERS: dict[str, dict[str, Any]] = {
+    "qwen-audio-4-asr-streaming": {"intermediate_result_enabled": True},
+}
+"""Model-specific task parameters. Alibaba Cloud's English docs state
+`intermediate_result_enabled` defaults to false on `qwen-audio-4-asr-streaming` (while the
+Chinese docs say true) and document it as a 4-only parameter, so sending it only for 4-asr
+guarantees live interim transcripts across regions without sending it to 3.1."""
 
 HOT_WORD_WEIGHT = 4
 """How strongly each hot word is listened out for, of 1 to 5: what DashScope recommends.
@@ -381,7 +390,7 @@ async def _run_task(websocket: ClientConnection, model: str, hot_words: Sequence
     """Start a recognition task with `model`, listening out for `hot_words`; its id, once
     it has started."""
     task_id = uuid.uuid4().hex
-    parameters = dict(PARAMETERS)
+    parameters = {**PARAMETERS, **MODEL_PARAMETERS.get(model, {})}
     if hot_words:
         parameters["vocabulary"] = _vocabulary(hot_words)
     await websocket.send(json.dumps({
