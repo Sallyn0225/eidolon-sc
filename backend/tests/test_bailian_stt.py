@@ -2,11 +2,15 @@
 over a real WebSocket: the frames the service sends on as it hears the user, the audio it
 sends DashScope, the region a key is found in, and the failures that leave it unusable."""
 
-from collections.abc import Sequence
+import asyncio
+import json
+import logging
+from collections.abc import Awaitable, Callable, Sequence
 
 import pytest
 from pipecat.frames.frames import (
     CancelFrame,
+    EndFrame,
     ErrorFrame,
     Frame,
     InputAudioRawFrame,
@@ -15,11 +19,19 @@ from pipecat.frames.frames import (
     ProposedUserStoppedSpeakingFrame,
     TranscriptionFrame,
 )
-from pipecat.pipeline.worker import PipelineParams
+from pipecat.pipeline.pipeline import Pipeline
+from pipecat.pipeline.worker import PipelineParams, PipelineWorker
 from pipecat.tests.utils import SleepFrame, run_test
+from pipecat.workers.runner import WorkerRunner
 
 import eidolon.bailian
-from eidolon.bailian import BailianCheckFailed, BailianSTTService, find_region
+from eidolon.bailian import (
+    BailianCheckFailed,
+    BailianSTTService,
+    ContextTurn,
+    find_region,
+    format_context,
+)
 from eidolon.config import DEFAULT_BAILIAN_STT_MODEL, BailianRegion
 from tests.fakes import FakeDashScope, sentence
 
@@ -170,7 +182,24 @@ async def test_the_task_asks_for_the_measured_recognition_and_is_finished_at_the
         "vad_model": "near_meeting_16k",
         "language_hints": ["zh", "ja"],
         "heartbeat": True,
+        "intermediate_result_enabled": True,
     }
+    assert task.finished
+
+
+async def test_the_3_1_model_does_not_ask_for_4_only_intermediate_result_parameter(
+    dashscope: FakeDashScope,
+):
+    dashscope.keys[KEY] = "beijing"
+
+    await hear(BailianSTTService(
+        api_key=KEY, model="qwen-audio-3.1-asr-flash-streaming", region=None
+    ))
+
+    [task] = dashscope.tasks
+    payload = task.run_task["payload"]
+    assert payload["model"] == "qwen-audio-3.1-asr-flash-streaming"
+    assert "intermediate_result_enabled" not in payload["parameters"]
     assert task.finished
 
 
@@ -320,3 +349,280 @@ async def test_dashscope_down_is_said_so(dashscope: FakeDashScope):
 
     with pytest.raises(BailianCheckFailed, match="连不上阿里云百炼"):
         await find_region(KEY, DEFAULT_BAILIAN_STT_MODEL)
+
+
+async def run_connected(
+    stt: BailianSTTService, action: Callable[[BailianSTTService, asyncio.Event], Awaitable[None]]
+) -> None:
+    connected = asyncio.Event()
+
+    @stt.event_handler("on_connected")
+    async def on_connected(_service: BailianSTTService) -> None:
+        connected.set()
+
+    worker = PipelineWorker(Pipeline([stt]), cancel_on_idle_timeout=False, enable_rtvi=False)
+    runner = WorkerRunner(handle_sigint=False)
+    await runner.add_workers(worker)
+
+    async def drive() -> None:
+        try:
+            await asyncio.wait_for(connected.wait(), timeout=5)
+            await action(stt, connected)
+        finally:
+            await worker.queue_frame(EndFrame())
+
+    await asyncio.gather(runner.run(), drive())
+
+
+def test_format_context_caps_turns_enforces_400_chars_and_skips_empty_users():
+    turns = [
+        ContextTurn("  turn 1  ", "  reply 1  "),
+        ContextTurn("   ", "ignored reply"),
+        ContextTurn("turn 2", "reply 2"),
+        ContextTurn("turn 3", ""),
+        ContextTurn("u" * 450, ""),
+        ContextTurn("x" * 350, "y" * 250),
+        ContextTurn("a" * 350, "b" * 100),
+    ]
+
+    formatted = format_context(turns)
+
+    assert formatted == [
+        {"role": "user", "content": [{"type": "input_text", "text": "turn 2"}]},
+        {"role": "assistant", "content": [{"type": "text", "text": "reply 2"}]},
+        {"role": "user", "content": [{"type": "input_text", "text": "turn 3"}]},
+        {"role": "user", "content": [{"type": "input_text", "text": "u" * 400}]},
+        {"role": "user", "content": [{"type": "input_text", "text": "x" * 200}]},
+        {"role": "assistant", "content": [{"type": "text", "text": "y" * 200}]},
+        {"role": "user", "content": [{"type": "input_text", "text": "a" * 300}]},
+        {"role": "assistant", "content": [{"type": "text", "text": "b" * 100}]},
+    ]
+
+
+async def test_initial_context_is_sent_in_run_task_for_4_asr_and_omitted_when_empty(
+    dashscope: FakeDashScope,
+):
+    dashscope.keys[KEY] = "beijing"
+    initial = [ContextTurn("请把报告发给洛柯", "好的，下周上线璇枢系统")]
+
+    await hear(BailianSTTService(
+        api_key=KEY, model=DEFAULT_BAILIAN_STT_MODEL, region="beijing", context=initial
+    ))
+    await hear(BailianSTTService(
+        api_key=KEY, model=DEFAULT_BAILIAN_STT_MODEL, region="beijing",
+        context=[ContextTurn("   ", "ignored")],
+    ))
+
+    seeded, empty = dashscope.tasks
+    assert seeded.run_task["payload"]["input"] == {"context": format_context(initial)}
+    assert "context" not in empty.run_task["payload"]["input"]
+    assert empty.run_task["payload"]["input"] == {}
+
+
+async def test_the_3_1_model_ignores_initial_and_mid_call_context(dashscope: FakeDashScope):
+    dashscope.keys[KEY] = "beijing"
+    stt = BailianSTTService(
+        api_key=KEY,
+        model="qwen-audio-3.1-asr-flash-streaming",
+        region="beijing",
+        context=[ContextTurn("早安", "早上好")],
+    )
+
+    async def push(service: BailianSTTService, _connected: asyncio.Event) -> None:
+        service.add_context(ContextTurn("你好", "你好呀"))
+        await asyncio.sleep(0)
+
+    await run_connected(stt, push)
+
+    [task] = dashscope.tasks
+    assert "context" not in task.run_task["payload"]["input"]
+    assert task.continue_tasks == []
+
+
+async def test_add_context_sends_continue_task_with_sliding_window_and_matching_task_id(
+    dashscope: FakeDashScope,
+):
+    dashscope.keys[KEY] = "beijing"
+    initial = [ContextTurn(f"u{i}", f"a{i}") for i in range(1, 5)]
+    stt = BailianSTTService(
+        api_key=KEY, model=DEFAULT_BAILIAN_STT_MODEL, region="beijing", context=initial
+    )
+
+    async def push(service: BailianSTTService, _connected: asyncio.Event) -> None:
+        service.add_context(ContextTurn("   ", "ignored"))
+        service.add_context(ContextTurn("u5", "a5"))
+        await dashscope.tasks[0].wait_continue_tasks(1)
+        service.add_context(ContextTurn("u6", "a6"))
+        await dashscope.tasks[0].wait_continue_tasks(2)
+
+    await run_connected(stt, push)
+
+    [task] = dashscope.tasks
+    task_id = task.run_task["header"]["task_id"]
+    assert len(task.continue_tasks) == 2
+    first, second = task.continue_tasks
+    assert first["header"] == {
+        "action": "continue-task", "task_id": task_id, "streaming": "duplex"
+    }
+    assert first["payload"]["input"]["context"] == format_context(
+        [*initial, ContextTurn("u5", "a5")]
+    )
+    assert second["header"]["task_id"] == task_id
+    assert second["payload"]["input"]["context"] == format_context(
+        [ContextTurn(f"u{i}", f"a{i}") for i in range(2, 7)]
+    )
+
+
+async def test_reconnect_resends_latest_updated_context_in_new_run_task(
+    dashscope: FakeDashScope,
+):
+    dashscope.keys[KEY] = "beijing"
+    t1, t2 = ContextTurn("说到祺元项目", "记住了"), ContextTurn("发给洛柯", "好的")
+    stt = BailianSTTService(
+        api_key=KEY, model=DEFAULT_BAILIAN_STT_MODEL, region="beijing", context=[t1]
+    )
+
+    async def reconnect_after_update(service: BailianSTTService, connected: asyncio.Event) -> None:
+        service.add_context(t2)
+        await dashscope.tasks[0].wait_continue_tasks(1)
+        connected.clear()
+        assert service._websocket is not None
+        await service._websocket.close()
+        await asyncio.wait_for(connected.wait(), timeout=5)
+
+    await run_connected(stt, reconnect_after_update)
+
+    assert len(dashscope.tasks) == 2
+    first_task, second_task = dashscope.tasks
+    assert first_task.run_task["payload"]["input"]["context"] == format_context([t1])
+    assert second_task.run_task["payload"]["input"]["context"] == format_context([t1, t2])
+
+
+async def test_add_context_during_reconnect_handshake_flushes_latest_window(
+    dashscope: FakeDashScope,
+):
+    dashscope.keys[KEY] = "beijing"
+    t1 = ContextTurn("说到祺元项目", "记住了")
+    t2 = ContextTurn("发给洛柯", "好的")
+    t3 = ContextTurn("下周上线璇枢系统", "收到")
+    stt = BailianSTTService(
+        api_key=KEY, model=DEFAULT_BAILIAN_STT_MODEL, region="beijing", context=[t1]
+    )
+    second_handshake_started = asyncio.Event()
+    release_handshake = asyncio.Event()
+
+    async def hold_second_handshake(_task) -> None:
+        if len(dashscope.tasks) == 2:
+            second_handshake_started.set()
+            await release_handshake.wait()
+
+    dashscope.on_run_task = hold_second_handshake
+
+    async def update_mid_reconnect(service: BailianSTTService, _connected: asyncio.Event) -> None:
+        reconnect = asyncio.create_task(service._do_reconnect())
+        await asyncio.wait_for(second_handshake_started.wait(), timeout=5)
+        service.add_context(t2)
+        service.add_context(t3)
+        release_handshake.set()
+        await asyncio.wait_for(reconnect, timeout=5)
+        await dashscope.tasks[1].wait_continue_tasks(1)
+
+    await run_connected(stt, update_mid_reconnect)
+
+    assert len(dashscope.tasks) == 2
+    first_task, second_task = dashscope.tasks
+    assert first_task.run_task["payload"]["input"]["context"] == format_context([t1])
+    assert second_task.run_task["payload"]["input"]["context"] == format_context([t1])
+    assert len(second_task.continue_tasks) == 1
+    assert second_task.continue_tasks[0]["header"]["task_id"] == (
+        second_task.run_task["header"]["task_id"]
+    )
+    assert second_task.continue_tasks[0]["payload"]["input"]["context"] == format_context(
+        [t1, t2, t3]
+    )
+
+
+async def test_add_context_send_failure_does_not_fail_service(
+    dashscope: FakeDashScope, caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
+):
+    dashscope.keys[KEY] = "beijing"
+    stt = BailianSTTService(api_key=KEY, model=DEFAULT_BAILIAN_STT_MODEL, region="beijing")
+    failed = asyncio.Event()
+
+    async def trigger_failure(service: BailianSTTService, _connected: asyncio.Event) -> None:
+        ws = service._websocket
+        assert ws is not None
+        original_send = ws.send
+
+        async def flaky_send(message: str | bytes, text: bool | None = None) -> None:
+            if isinstance(message, str) and json.loads(message)["header"]["action"] == "continue-task":
+                failed.set()
+                raise RuntimeError("transient send boom")
+            await original_send(message, text=text)
+
+        monkeypatch.setattr(ws, "send", flaky_send)
+        service.add_context(ContextTurn("u1", "a1"))
+        await asyncio.wait_for(failed.wait(), timeout=5)
+        await asyncio.sleep(0)
+        assert service.is_usable
+        monkeypatch.undo()
+
+    with caplog.at_level(logging.WARNING, logger="eidolon.bailian"):
+        await run_connected(stt, trigger_failure)
+
+    assert "transient send boom" in caplog.text
+    [task] = dashscope.tasks
+    assert task.continue_tasks == []
+    assert stt.is_usable
+
+
+async def test_add_context_during_finish_task_sends_no_continue_task_after_finish(
+    dashscope: FakeDashScope, monkeypatch: pytest.MonkeyPatch
+):
+    dashscope.keys[KEY] = "beijing"
+    stt = BailianSTTService(api_key=KEY, model=DEFAULT_BAILIAN_STT_MODEL, region="beijing")
+    connected = asyncio.Event()
+    finish_started = asyncio.Event()
+    release_finish = asyncio.Event()
+    sent_actions: list[str] = []
+
+    @stt.event_handler("on_connected")
+    async def on_connected(_service: BailianSTTService) -> None:
+        connected.set()
+
+    async def hold_finish(_task) -> None:
+        finish_started.set()
+        await release_finish.wait()
+
+    dashscope.on_finish_task = hold_finish
+
+    worker = PipelineWorker(Pipeline([stt]), cancel_on_idle_timeout=False, enable_rtvi=False)
+    runner = WorkerRunner(handle_sigint=False)
+    await runner.add_workers(worker)
+
+    async def drive() -> None:
+        await asyncio.wait_for(connected.wait(), timeout=5)
+        ws = stt._websocket
+        assert ws is not None
+        original_send = ws.send
+
+        async def record_send(message: str | bytes, text: bool | None = None) -> None:
+            if isinstance(message, str):
+                sent_actions.append(json.loads(message)["header"]["action"])
+            await original_send(message, text=text)
+
+        monkeypatch.setattr(ws, "send", record_send)
+        await worker.queue_frame(EndFrame())
+        await asyncio.wait_for(finish_started.wait(), timeout=5)
+        stt.add_context(ContextTurn("u2", "a2"))
+        await asyncio.sleep(0.05)
+        release_finish.set()
+
+    await asyncio.gather(runner.run(), drive())
+    monkeypatch.undo()
+
+    assert sent_actions == ["finish-task"]
+    [task] = dashscope.tasks
+    assert task.finished
+    assert task.continue_tasks == []
+    assert stt.is_usable

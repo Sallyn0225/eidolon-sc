@@ -173,7 +173,7 @@ SILICONFLOW_API_KEY=用户的 key
 FISH_AUDIO_API_KEY=用户的 key
 ```
 
-**阿里云百炼（语音识别，国内能直连）**：用阿里云账号登录 bailian.console.aliyun.com，**账号要先完成实名认证**。第一次进入时按提示开通服务，然后把右上角的地域切到「华北2（北京）」（免费额度只在北京地域），打开「API-Key」页面创建 key，业务空间选默认的就行。还要在模型广场里开通语音识别模型 `qwen-audio-3.1-asr-flash-streaming`：没开通时 doctor 和后端都会说明。
+**阿里云百炼（语音识别，国内能直连）**：用阿里云账号登录 bailian.console.aliyun.com，**账号要先完成实名认证**。第一次进入时按提示开通服务，然后把右上角的地域切到「华北2（北京）」（免费额度只在北京地域），打开「API-Key」页面创建 key，业务空间选默认的就行。还要在模型广场里开通语音识别模型 `qwen-audio-4-asr-streaming`：没开通时 doctor 和后端都会说明。
 
 ```sh
 STT_PROVIDER=bailian

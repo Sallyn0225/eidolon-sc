@@ -814,6 +814,11 @@ class Store:
         picture."""
         return await self._db.read(_list_messages, conversation_id)
 
+    async def recent_messages(self, conversation_id: str, limit: int) -> list[Message]:
+        """The conversation's `limit` newest messages, oldest first, each reply with its
+        photo, if any, but not its picture."""
+        return await self._db.read(_recent_messages, conversation_id, limit)
+
     async def record(self, conversation_id: str) -> list[Recorded]:
         """The conversation's record, as `read_record` reads it."""
         return await self._db.read(read_record, conversation_id)
@@ -1644,6 +1649,14 @@ def _list_messages(db: sqlite3.Connection, conversation_id: str) -> list[Message
         (conversation_id,),
     ).fetchall()
     return [_message_with_photo(row) for row in rows]
+
+
+def _recent_messages(db: sqlite3.Connection, conversation_id: str, limit: int) -> list[Message]:
+    rows = by_name(db).execute(
+        f"SELECT {_MESSAGE_WITH_PHOTO} WHERE m.conversation_id = ? ORDER BY m.id DESC LIMIT ?",
+        (conversation_id, limit),
+    ).fetchall()
+    return [_message_with_photo(row) for row in reversed(rows)]
 
 
 def read_record(db: sqlite3.Connection, conversation_id: str) -> list[Recorded]:

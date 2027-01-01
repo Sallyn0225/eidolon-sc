@@ -7,7 +7,7 @@ import hashlib
 import io
 import json
 import secrets
-from collections.abc import AsyncGenerator, AsyncIterator, Callable, Mapping, Sequence
+from collections.abc import AsyncGenerator, AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 import re
 from datetime import UTC, datetime, timedelta, timezone
@@ -37,6 +37,7 @@ from pipecat.services.tts_service import TTSService
 from pipecat.utils.time import time_now_iso8601
 
 from eidolon.assembly import Backend, build
+from eidolon.bailian import ContextTurn
 from eidolon.billing import bill
 from eidolon.call import SONIOX_FOLLOW_ON_TIMEOUT, Hearing
 from eidolon.config import (
@@ -792,6 +793,7 @@ class FakeSpeech:
         self.follow_on_timeout = SONIOX_FOLLOW_ON_TIMEOUT
         self.stts: list[FakeSTT] = []
         self.ttss: list[FakeTTS] = []
+        self.contexts: list[tuple[ContextTurn, ...]] = []
         self.down = False
         self.checked: list[tuple[str, str]] = []
         self.tts_models: list[str] = []
@@ -799,8 +801,11 @@ class FakeSpeech:
         self.regions: dict[str, BailianRegion] = {}
         self.voiced: list[tuple[str, str, str]] = []
 
-    def stt(self, key: SttKey, *, own: bool) -> Hearing:
+    def stt(
+        self, key: SttKey, *, own: bool, context: Sequence[ContextTurn] = ()
+    ) -> Hearing:
         self.own.append(("stt", own))
+        self.contexts.append(tuple(context))
         if self.down:
             raise RuntimeError("fake speech services are down")
         self.stts.append(FakeSTT(key))
@@ -871,12 +876,21 @@ class FakeFishAudio:
 @dataclass
 class DashScopeTask:
     """A recognition task DashScope ran: in which region, the `run-task` that started it,
-    each packet of audio it was sent, and whether it was told to finish."""
+    each packet of audio it was sent, each `continue-task` it received, and whether it
+    was told to finish."""
 
     region: BailianRegion
     run_task: dict
     audio: list[bytes] = field(default_factory=list)
+    continue_tasks: list[dict] = field(default_factory=list)
     finished: bool = False
+    _updated: asyncio.Event = field(default_factory=asyncio.Event, repr=False, compare=False)
+
+    async def wait_continue_tasks(self, count: int, timeout: float = 5.0) -> None:
+        async with asyncio.timeout(timeout):
+            while len(self.continue_tasks) < count:
+                self._updated.clear()
+                await self._updated.wait()
 
 
 class FakeDashScope:
@@ -897,6 +911,8 @@ class FakeDashScope:
         self.down = False
         self.handshakes: list[BailianRegion] = []
         self.tasks: list[DashScopeTask] = []
+        self.on_run_task: Callable[[DashScopeTask], Awaitable[None]] | None = None
+        self.on_finish_task: Callable[[DashScopeTask], Awaitable[None]] | None = None
         self.urls: dict[BailianRegion, str] = {}
         self._server: Server | None = None
 
@@ -953,6 +969,8 @@ class FakeDashScope:
                         )
                         return
                     self.tasks.append(task)
+                    if self.on_run_task is not None:
+                        await self.on_run_task(task)
                     await send("task-started")
                     for sentence in self.sentences:
                         await send("result-generated", {"output": {"sentence": sentence}})
@@ -960,9 +978,15 @@ class FakeDashScope:
                         code, why = self.failure
                         await send("task-failed", error_code=code, error_message=why)
                         return
+                elif action == "continue-task":
+                    assert task is not None
+                    task.continue_tasks.append(request)
+                    task._updated.set()
                 elif action == "finish-task":
                     assert task is not None
                     task.finished = True
+                    if self.on_finish_task is not None:
+                        await self.on_finish_task(task)
                     await send("task-finished", {"output": {}})
                     return
         except ConnectionClosed:

@@ -115,6 +115,15 @@ PRESETS: dict[PriceKey, Price] = {
     # Soniox, per hour of audio streamed (its own equivalent of the tokens it bills).
     ("stt-rt.soniox.com", "stt-rt-v5", "seconds"): Price(0.12, None, "USD", GATHERED),
     ("stt-rt.soniox.com", "stt-rt-v6", "seconds"): Price(0.12, None, "USD", date(2026, 11, 29)),
+    # Alibaba Cloud Model Studio, per hour of audio streamed (output is not billed; Alibaba
+    # stops billing at the last valid sentence end, so streamed seconds are an upper bound):
+    # Beijing ¥0.00025/s (¥0.9/h), Singapore $0.00005/s ($0.18/h).
+    ("dashscope.aliyuncs.com", "qwen-audio-4-asr-streaming", "seconds"): Price(
+        0.9, None, "CNY", date(2027, 1, 1)
+    ),
+    ("dashscope-intl.aliyuncs.com", "qwen-audio-4-asr-streaming", "seconds"): Price(
+        0.18, None, "USD", date(2027, 1, 1)
+    ),
     # The judge model, per million input tokens; output is free.
     **_tokens("openrouter.ai", {
         "typesafe/jev-1.16": (0.042, 0),
@@ -160,8 +169,9 @@ PRESETS: dict[PriceKey, Price] = {
 `GATHERED` (`.scratch/admin-console/research.md`; the cache prices
 `.scratch/prompt-caching/research.md`): what a model is priced at when the catalogs online
 do not price it, or have never been fetched. Not here, for want of a
-price in the unit its usage is recorded in: Alibaba Cloud Model Studio's speech
-recognition, billed by tokens, not seconds."""
+price in the unit its usage is recorded in: Alibaba Cloud Model Studio's
+`qwen-audio-3.1-asr-flash-streaming`, billed by tokens, not seconds (whereas
+`qwen-audio-4-asr-streaming` is billed by audio duration and priced above)."""
 
 
 def per(unit: str) -> int:
