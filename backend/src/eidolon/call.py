@@ -101,7 +101,17 @@ from eidolon.activity import (
 from eidolon.admission import Admission, Admissions
 from eidolon.affinity import EndsFor
 from eidolon.bailian import FOLLOW_ON_TIMEOUT as BAILIAN_FOLLOW_ON_TIMEOUT
-from eidolon.bailian import REGION_URLS, BailianCheckFailed, BailianSTTService, find_region
+from eidolon.bailian import (
+    CONTEXT_MODELS,
+    MAX_CONTEXT_TURN_CHARS,
+    MAX_CONTEXT_TURNS,
+    MAX_CONTEXT_USER_CHARS,
+    REGION_URLS,
+    BailianCheckFailed,
+    BailianSTTService,
+    ContextTurn,
+    find_region,
+)
 from eidolon.billing import Billing
 from eidolon.call_outcome import CallLimits, CallOutcome, Ending
 from eidolon.characters import Character
@@ -144,7 +154,7 @@ from eidolon.happenings import Happenings
 from eidolon.proxy import ProxiedWebsocket, ProxyRoutes, masked, open_client
 from eidolon.readings import Reading, pronunciation_dictionary
 from eidolon.reply_format import SegmentComplete, SegmentDelta, SpeechDelta
-from eidolon.store import Conversation, NotFound, Store
+from eidolon.store import Conversation, Message, NotFound, Store
 from eidolon.turn_outcome import TurnOutcome
 from eidolon.turn_taking import (
     ClearVoice,
@@ -269,14 +279,71 @@ class IceCandidate:
     sdp_mline_index: int
 
 
+def context_turn_from_reply(user: str, reply: Message | None) -> ContextTurn | None:
+    """Build an ASR context turn from a user message and its recorded character reply,
+    stripping delivery cues and balancing `zh` and `ja` within `MAX_CONTEXT_TURN_CHARS`."""
+    user_clean = " ".join(user.split())
+    if not user_clean:
+        return None
+    if reply is None:
+        return ContextTurn(user_clean)
+    clean = reply.without_cues()
+    zh = " ".join((clean.zh or "").split())
+    ja = " ".join((clean.ja or "").split())
+    full = f"{zh} {ja}" if zh and ja else zh or ja
+    if not full:
+        return ContextTurn(user_clean)
+    user_limit = max(MAX_CONTEXT_USER_CHARS, MAX_CONTEXT_TURN_CHARS - len(full))
+    budget = MAX_CONTEXT_TURN_CHARS - min(len(user_clean), user_limit)
+    if zh and ja and len(full) > budget:
+        avail = budget - 1
+        half = avail // 2
+        if len(zh) <= half:
+            ja = ja[: avail - len(zh)]
+        elif len(ja) <= half:
+            zh = zh[: avail - len(ja)]
+        else:
+            zh = zh[:half]
+            ja = ja[: avail - half]
+        assistant = f"{zh} {ja}"
+    else:
+        assistant = full[:budget]
+    return ContextTurn(user_clean, assistant)
+
+
+def recent_context_turns(messages: Sequence[Message]) -> tuple[ContextTurn, ...]:
+    """Pair recent chronological user/character messages into up to `MAX_CONTEXT_TURNS`
+    ASR context turns, skipping orphan character messages."""
+    turns: list[ContextTurn] = []
+    i = len(messages) - 1
+    while i >= 0 and len(turns) < MAX_CONTEXT_TURNS:
+        message = messages[i]
+        if message.role == "character":
+            if i > 0 and messages[i - 1].role == "user":
+                user_msg, reply = messages[i - 1], message
+                i -= 2
+            else:
+                i -= 1
+                continue
+        else:
+            user_msg, reply = message, None
+            i -= 1
+        turn = context_turn_from_reply(user_msg.text or "", reply)
+        if turn is not None:
+            turns.append(turn)
+    return tuple(reversed(turns))
+
+
 @dataclass(frozen=True)
 class Hearing:
-    """Speech recognition for one call, and how long, in seconds since the user was last
+    """Speech recognition for one call, how long, in seconds since the user was last
     heard, a follow-on may take to be transcribed by it; after that it came to nothing (a
-    cough, say) and the turn is replied to again as it was."""
+    cough, say) and the turn is replied to again as it was; and a callback to push
+    completed turns back into recognition context when the service supports it."""
 
     stt: STTService
     follow_on_timeout: float
+    remember: Callable[[ContextTurn], None] | None = None
 
 
 class Speech(Protocol):
@@ -284,7 +351,9 @@ class Speech(Protocol):
     user's `own` or the deployer's: through the proxy or direct, as the proxy settings have
     it for each apart (GLOSSARY.md「网络代理」)."""
 
-    def stt(self, key: SttKey, *, own: bool) -> Hearing:
+    def stt(
+        self, key: SttKey, *, own: bool, context: Sequence[ContextTurn] = ()
+    ) -> Hearing:
         """Speech recognition for one call, in Chinese and Japanese, by the service `key`
         is for."""
         ...
@@ -695,16 +764,19 @@ class SpeechServices:
     FISH_CREDIT_URL = "https://api.fish.audio/wallet/self/api-credit"
     A_WORD = "在吗"
 
-    def stt(self, key: SttKey, *, own: bool) -> Hearing:
+    def stt(
+        self, key: SttKey, *, own: bool, context: Sequence[ContextTurn] = ()
+    ) -> Hearing:
         # Either decides where an utterance starts and ends; the turn processor turns its
         # proposals into interruptions of the character's voice.
         proxy = self._proxy("stt", own)
         if key.provider == "bailian":
             bailian = BailianSTTService(
                 api_key=key.api_key, model=self.bailian_model, region=key.region,
-                hot_words=self.hot_words, proxy=proxy,
+                hot_words=self.hot_words, context=context, proxy=proxy,
             )
-            return Hearing(bailian, BAILIAN_FOLLOW_ON_TIMEOUT)
+            remember = bailian.add_context if self.bailian_model in CONTEXT_MODELS else None
+            return Hearing(bailian, BAILIAN_FOLLOW_ON_TIMEOUT, remember)
         soniox = ProxiedSoniox(
             proxy,
             api_key=key.api_key,
@@ -1091,6 +1163,7 @@ class Calls:
         own_image: ImageSettings | None = None,
     ) -> dict:
         keys = admission.keys
+        initial_context: tuple[ContextTurn, ...] = ()
         connections: list[SmallWebRTCConnection] = []
         started: list[_LiveCall] = []
 
@@ -1103,7 +1176,7 @@ class Calls:
 
             live = _LiveCall(
                 connection, call, self._engine, self._store, self._speech, keys, outcome,
-                keys.emotions,
+                keys.emotions, initial_context=initial_context,
             )
             self._placing.discard(placing)  # under way as a live call from now on
             self._live.add(live)
@@ -1113,6 +1186,10 @@ class Calls:
                 self._watch = asyncio.create_task(self._hang_up_users_gone())
 
         try:
+            if keys.stt.provider == "bailian":
+                initial_context = recent_context_turns(
+                    await self._store.recent_messages(conversation.id, MAX_CONTEXT_TURNS * 4)
+                )
             call = Call(
                 conversation, character, admission.llms, options.muted, options.quality,
                 options.device_timezone, admission.own_llm, keys.tts_model, own_image,
@@ -1268,6 +1345,7 @@ class _LiveCall:
         keys: CallKeys,
         outcome: CallOutcome,
         emotions: EmotionJudging | None,
+        initial_context: Sequence[ContextTurn] = (),
     ) -> None:
         self._connection = connection
         self._call = call
@@ -1279,11 +1357,12 @@ class _LiveCall:
                 audio_in_enabled=True, audio_out_enabled=True, audio_out_sample_rate=sample_rate
             ),
         )
-        hearing = speech.stt(keys.stt, own="stt" in keys.own)
+        hearing = speech.stt(keys.stt, own="stt" in keys.own, context=initial_context)
         stt = hearing.stt
         self._stt_provider: SttProvider = keys.stt.provider
         self._turns = CallTurns(
-            engine, store, call, outcome, hearing.follow_on_timeout, emotions
+            engine, store, call, outcome, hearing.follow_on_timeout, emotions,
+            remember=hearing.remember,
         )
         tts = speech.tts(
             keys.tts, keys.tts_model, call.character.voice_id, sample_rate, own="tts" in keys.own
@@ -1492,6 +1571,7 @@ class CallTurns(FrameProcessor):
         outcome: CallOutcome,
         follow_on_timeout: float,
         emotions: EmotionJudging | None = None,
+        remember: Callable[[ContextTurn], None] | None = None,
     ) -> None:
         super().__init__()
         self._engine = engine
@@ -1500,6 +1580,7 @@ class CallTurns(FrameProcessor):
         self._outcome = outcome
         self._follow_on_timeout = follow_on_timeout
         self._emotions = emotions
+        self._remember = remember
         self._judging: set[asyncio.Task] = set()  # segments' emotions being judged
         self._photos: set[asyncio.Task] = set()  # photos sent, waited on to tell how they came out
         self._turns = TurnTaking(text_only=call.muted)
@@ -1800,6 +1881,10 @@ class CallTurns(FrameProcessor):
             if isinstance(event, UserSaid | PhotoPending):
                 message["reply"] = number
             await self._send(message)
+            if isinstance(event, TurnDone) and self._remember is not None:
+                context_turn = context_turn_from_reply(text, event.message)
+                if context_turn is not None:
+                    self._remember(context_turn)
             if isinstance(event, PhotoPending):
                 self._tell_photo(number, event.id)
             if isinstance(event, SegmentDelta):
